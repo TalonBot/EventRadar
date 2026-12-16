@@ -30,3 +30,7 @@ Nove preglede dodajava z zaporednimi ID-ji `UI-001`, `UI-002` itd. Posamezen zap
 ## UI-006 — prijava Supabase in Google
 
 [Pregled](UI-006-prava-prijava.md): nova strežniška prijava, obnova in Google PKCE. Google tok je Tilen potrdil v živo; registracija/pošta in obnovitev gesla ter končen izgled še čakajo na pregled.
+
+## Združitev trenutne aplikacije
+
+Tilen je po preizkusu Googla izrecno odobril prenos trenutne aplikacije v main. UI-006 in 3D osnova sta vključena v to odobritev. Preostali e-poštni/vizualni preizkusi se vodijo ločeno; niso izbrisani ali označeni kot izvedeni.

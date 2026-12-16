@@ -66,3 +66,7 @@ Preostali trikotniki na posnetku pomenijo, da UI-004 še ni rešen. Kot nov popr
 Uporabnik je izrecno odobril naslednji cilj: dober prijavni zaslon, varna gesla in Google. Supabase je že predviden v zasnovi, uporabnik je med delom ustvaril projekt. Nova veja izhaja iz nezdružene 3D veje. Stara lokalna prijava ne šteje kot račun. Tema je lokalna nastavitev, identiteta pa preverjen Supabase ID. Dogodkov še ne dodajamo. Nastavitve ponudnikov in živ tok niso potrjeni samo z avtomatiziranimi testi. [UI-006](UI-006-prava-prijava.md).
 
 Tilen je v UI-006 potrdil uspešno Google prijavo v emulatorju in odprtje zemljevida. E-poštni tok in obnova gesla ostajata ločen, še nepotrjen preizkus.
+
+## Odobritev trenutne aplikacije za main
+
+Po uspešnem živem Google preizkusu je Tilen izrecno naročil združitev: »to lahko tudi das na main saj deluje login in imamo funkcijonalno aplikacijo«. Odobritev zajema trenutno vejo prijave in njeno predhodno 3D osnovo. Za naslednjo funkcionalnost ustvarimo novo vejo iz posodobljenega main. Odprti e-poštni in posamezni vizualni preizkusi ostanejo označeni kot odprti, ne samodejno potrjeni.

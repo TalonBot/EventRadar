@@ -1,6 +1,6 @@
 # UI-006 — prava prijava
 
-Stanje: **Google tok potrjen v živo; e-poštni tok in končen izgled čakata na preizkus**. Veja `codex/eventradar-varna-prijava`, izhaja iz `cf79bc6`; brez združitve.
+Stanje: **Google tok potrjen v živo; e-poštni tok in končen izgled čakata na preizkus**. Veja `codex/eventradar-varna-prijava` izhaja iz `cf79bc6`; uporabnik je po Google preizkusu izrecno odobril združitev trenutne aplikacije v main.
 
 ## Cilj
 
@@ -30,4 +30,8 @@ Pravi Google račun, dostavo pošte, odpiranje potrditve na istem emulatorju, sp
 - Debug APK uspešno zgrajen in aplikacija z javno lokalno konfiguracijo nameščena v emulatorju.
 - Ponovno preverjanje javnih nastavitev: e-pošta in Google sta vključena, potrditev e-pošte je obvezna.
 - **Tilen je potrdil:** »Prijava deluje in odpre zemljevid.« To je živ preizkus Googla na emulatorju, ne zgolj mock test.
-- Registracija/pošta, ponastavitev gesla in strežniška najmanjša dolžina gesla še nimajo žive potrditve. Navodila so pripravljena. Ne združuj v main samo zaradi uspešne Google prijave.
+- Registracija/pošta, ponastavitev gesla in strežniška najmanjša dolžina gesla še nimajo žive potrditve. Navodila so pripravljena. Uporabnik je nato izrecno odobril združitev; e-poštni preizkus ostane ločeno odprt.
+
+## Odobrena združitev
+
+Tilen: »okej super to lahko tudi das na main saj deluje login in imamo funkcijonalno aplikacijo«. To je izrecna odobritev združitve trenutne aplikacije, vključno s predhodno 3D vejo. Ne pomeni, da je bil opravljen še nepotrjen e-poštni ali vsak vizualni preizkus. Koda prijave: `6348e04`.
