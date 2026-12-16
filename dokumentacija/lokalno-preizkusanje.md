@@ -8,6 +8,8 @@ Za delo uporabljava Flutter, Android Studio, Android SDK in Android Emulator. Za
 
 Nameščeno 16. 12. 2026: Android Studio 2026.2.3.6, Android SDK API 36 z Build Tools 36.0.0, Emulator 37.3.10 in ShareX 22.5.0. Obstoječi Flutter je 3.47.7. `flutter doctor -v` je potrdil Android orodja in licence, `emulator -accel-check` pa delujoč WHPX. Opozorilo za manjkajoči Visual Studio se nanaša na Windows namizne aplikacije; za trenutni Android cilj ga ne potrebujeva.
 
+Za oblikovanje je dodana Figma Desktop 126.13.5. Prijavo v aplikacijo opravi Tilen. Za neposredno sodelovanje s Figmo v pogovoru mora povezati še svoj račun Figma; namestitev namizne aplikacije sama ne vzpostavi te povezave. Prva faza je [interaktivni vizualni prototip](../vault/odlocitve.md) z drsenjem in navigacijo med zasloni.
+
 ## Zagon virtualnega telefona
 
 Na namizju sta pripravljeni tudi bližnjici **EventRadar - Android** in **EventRadar - Oznaci zaslon**. Prva zažene virtualni telefon, druga zajame njegov trenutni zaslon in odpre ShareX urejevalnik. Prvi zagon Androida lahko traja dlje.
