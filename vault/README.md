@@ -4,6 +4,7 @@ Samostojen Markdown vault v repozitoriju EventRadar, ločen od Obsidiana za Robl
 
 ## Kazalo
 
+- [Slikovne reference: dobre in slabe ideje](reference/README.md)
 - [Kaj deluje](dobro.md)
 - [Kaj ne deluje](slabo.md)
 - [Odločitve in odprta vprašanja](odlocitve.md)

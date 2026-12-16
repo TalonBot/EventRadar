@@ -1,6 +1,7 @@
 # Kaj deluje
 
-Za zdaj še ni potrjenih ugotovitev o izgledu izvedene aplikacije. Koncept je izhodišče, ne dokaz uporabniškega preizkusa.
+Tilen je 16. 12. 2026 vse štiri [slikovne reference REF-001–004](reference/README.md) potrdil kot dobro grafično zasnovo: futurističen glasbeni občutek, temno steklo, vijoličen sij ter modri in rožnati poudarki. To potrjuje smer oblikovanja; izvedeni zasloni še potrebujejo njegov preizkus.
 
 | Datum | Zaslon ali element | Kaj deluje in zakaj | Dokaz / pregled | Potrdil |
 | --- | --- | --- | --- | --- |
+| 16. 12. 2026 | Celoten vizualni jezik | Temne steklene površine, neonski poudarki in glasbeni občutek | [REF-001–004](reference/README.md) | Tilen |

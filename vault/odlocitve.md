@@ -17,8 +17,17 @@ Dogovorjeno 16. 12. 2026:
 - Figma je orodje za oblikovanje in pripombe; cilj izvedbe je vizualni Flutter prototip, ki ga Tilen preizkusi v Android emulatorju.
 - Končni obseg zaslonov in povezav določiva po prejemu materialov.
 
+## Začetni zasloni in vizualna smer — 16. 12. 2026
+
+- Vse štiri [nove reference](reference/README.md) so uporabnikove potrjene dobre ideje in imajo prednost pred prvotnim mockupom.
+- Prvi obisk odpre prijavo. Nov profil zahteva samo uporabniško ime in izbiro enega od dveh stickmanov: moder ali rožnat.
+- Po ustvarjanju profila oziroma lokalni prijavi se odpre temen zemljevid. Lokacijska pika prevzame izbrano barvo. Prijavljen profil ob ponovnem zagonu preskoči prijavo.
+- Prijava je lokalna simulacija za pregled zaslonov, ne prava avtentikacija; brez gesla in Supabase.
+- Zemljevid podpira premikanje in povečavo; dostop do lokacije zahteva dovoljenje naprave. Zavrnitev ne sme blokirati ogleda zemljevida ali prikazati izmišljene lokacije kot dejanske.
+- Dogodkov, iskanja, poti in filtrov v tem koraku ne dodajava.
+- Vsako novo sliko sproti arhivirava in oceniva med dobre/slabe reference; oceno agenta jasno ločiva od uporabnikove potrditve.
+
 ## Še odprto
 
-- Barvna paleta, tipografija, razmiki in končna podoba komponent še niso potrjeni.
-- Obstoječi [mockup](../dokumentacija/mockupi/koncept.png) ostaja izhodišče.
+- Natančna tipografija, razmiki in končna podoba izvedenih komponent še potrebujejo uporabniški pregled.
 - Neposreden laso čez živo aplikacijo bi zahteval dodatno razvojno orodje; za začetek uporabljava označevanje posnetkov.
