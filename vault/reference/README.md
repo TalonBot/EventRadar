@@ -67,3 +67,11 @@ Izvor: štiri nove slikovne priloge v pogovoru, arhivirane iz začasnih datotek.
 | UI-004-N3 | [Razdrobljena stavba](slabe/UI-004-N3-razdrobljena-stavba.png) | Uporabnik: barva se deli po podatkovnih delih, stavba ni enota | Združevanje delov čaka na uporabniški preizkus |
 
 [Ustvarjeni barvni kolaz](../palete/barvni-kolaz.png) je predlog agenta in natančen prikaz aplikacijskih žetonov, ne potrjen končni izgled.
+
+## UI-005 — preostali trikotniki na strehah
+
+| ID | Slika | Razvrstitev in razlog | Stanje |
+| --- | --- | --- | --- |
+| UI-005-N1 | [Preostali trikotniki](slabe/UI-005-N1-stresni-trikotniki.png) | Tilen: prejšnji popravek ni prepričljiv; agent na posnetku vidi večbarvne trikotnike na strehah. Slab primer izvedbe, ne zavrnitev palete. Izvor: nova slikovna priloga v pogovoru. | Nova izvedba v eni 3D plasti čaka na uporabniški preizkus |
+
+[Pregled UI-005](../UI-005-enoten-izris-in-signal.md).

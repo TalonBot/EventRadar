@@ -54,3 +54,9 @@ Dogovorjeno 16. 12. 2026:
 - Barvna enota je celotna stavba, ne posamezen podatkovni del. Deli pod skupnim obrisom delijo ključ; sosednjih hiš ne združujemo zaradi dotika. Ob manjkajočem obrisu ostane omejitev podatkov.
 - Tilen je ponudil ročno preverjanje streh in s tipko Escape ustavil računalniško upravljanje emulatorja. Nadaljnji vizualni pregled opravi sam; agent v tem koraku ne upravlja emulatorja prek računalniškega vmesnika.
 - [UI-004](UI-004-palete-in-stavbe.md) in [barvni kolaz](palete/README.md) čakata na potrditev; brez združitve v main.
+
+## Sprememba barve karakterja in izrisa — UI-005
+
+Nova uporabnikova zahteva nadomesti prejšnje pravilo o ločeni modri/rožnati identiteti. Izbire dveh barv ni več; karakter in večja lokacijska pika uporabljata izrazit `signal` trenutne teme. Obstoječi profili se ohranijo, njihov stari `tone` ne določa prikaza. Monochrome ima svetel nevtralen signal.
+
+Preostali trikotniki na posnetku pomenijo, da UI-004 še ni rešen. Kot nov popravek uporabimo eno neprosojno 3D plast za vse višine in odstranimo samostojne strešne pokrove. To je tehnično utemeljen poskus odprave prekrivanja med plastmi, ne že vizualno potrjen vzrok in rezultat. [UI-005](UI-005-enoten-izris-in-signal.md).

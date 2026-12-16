@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 enum RadarThemeId { violet, sunset, viceCity, monochrome, ocean, rose }
 
-/// Shared, deliberately restrained material palettes. Character identity is separate.
+/// Shared materials and a prominent theme-dependent location signal.
 @immutable
 class RadarPalette extends ThemeExtension<RadarPalette> {
   const RadarPalette(this.id);
@@ -23,6 +23,14 @@ class RadarPalette extends ThemeExtension<RadarPalette> {
     RadarThemeId.monochrome => const Color(0xFFCAD0D8),
     RadarThemeId.ocean => const Color(0xFF53D9E7),
     RadarThemeId.rose => const Color(0xFFFF82BC),
+  };
+  Color get signal => switch (id) {
+    RadarThemeId.violet => const Color(0xFFC17AFF),
+    RadarThemeId.sunset => const Color(0xFFFF893F),
+    RadarThemeId.viceCity => const Color(0xFF23FFE3),
+    RadarThemeId.monochrome => const Color(0xFFF6F8FF),
+    RadarThemeId.ocean => const Color(0xFF22DCFF),
+    RadarThemeId.rose => const Color(0xFFFF409D),
   };
   Color get background => id == RadarThemeId.monochrome
       ? const Color(0xFF0D0F12)
@@ -144,17 +152,6 @@ class RadarPalette extends ThemeExtension<RadarPalette> {
       '#bdabd1',
     ],
   };
-  List<String> get buildingRoofs => buildingWalls
-      .map((hex) {
-        final material = HSLColor.fromColor(
-          Color(int.parse('ff${hex.substring(1)}', radix: 16)),
-        );
-        final roof = material
-            .withLightness((material.lightness - .12).clamp(.15, .8))
-            .toColor();
-        return '#${(roof.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
-      })
-      .toList(growable: false);
   @override
   RadarPalette copyWith({RadarThemeId? id}) => RadarPalette(id ?? this.id);
   @override
@@ -354,7 +351,7 @@ void showThemePicker(BuildContext context) {
                       ),
                     const SizedBox(height: 10),
                     const Text(
-                      'Barva tvojega karakterja ostane enaka.',
+                      'Karakter in lokacijska pika sledita izbrani temi.',
                       style: TextStyle(fontSize: 12),
                     ),
                   ],

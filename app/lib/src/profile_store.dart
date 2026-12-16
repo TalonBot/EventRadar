@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+// Legacy profile field, retained to read existing local accounts.
+// The visible character and location signal now follow RadarPalette.signal.
 enum AvatarTone { blue, pink }
 
 @immutable
@@ -55,7 +57,10 @@ class ProfileStore extends ChangeNotifier {
     return null;
   }
 
-  Future<String?> create(String username, AvatarTone tone) async {
+  Future<String?> create(
+    String username, [
+    AvatarTone tone = AvatarTone.blue,
+  ]) async {
     username = username.trim();
     final invalid = validateUsername(username);
     if (invalid != null) return invalid;

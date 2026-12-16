@@ -27,3 +27,7 @@ Tilen je opazil prekrivanje barv ter barvno razdrobljene dele iste stavbe. [Prvi
 4. Zamenjaj vse štiri nove palete. Monochrome naj bo nevtralna, barva karakterja pa ostane izbrana modra/rožnata.
 
 Tilen je z Escape ustavil računalniško upravljanje emulatorja in ponudil ročni pregled. Zato novega vizualnega rezultata agent še ni potrdil in ne izvaja nadaljnjih računalniških vnosov. Potrditev: še ni podana.
+
+## Nadaljevanje po uporabnikovem pregledu
+
+Tilen je poslal [nov posnetek](reference/slabe/UI-005-N1-stresni-trikotniki.png); trikotniki še ostajajo. UI-004 zato ni potrjen kot odpravljen. [UI-005](UI-005-enoten-izris-in-signal.md) odstrani ločene strešne plasti in spremeni barvno identiteto skladno z novo uporabnikovo zahtevo. Zgornji opis ločene barve karakterja in višinskih pokrovov je zgodovina prejšnje izvedbe.

@@ -23,7 +23,6 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> {
   final _form = GlobalKey<FormState>();
   final _username = TextEditingController();
-  AvatarTone _tone = AvatarTone.blue;
   bool _busy = false;
   String? _error;
 
@@ -43,7 +42,7 @@ class _AuthScreenState extends State<AuthScreen> {
     String? error;
     try {
       error = widget.creating
-          ? await widget.store.create(_username.text, _tone)
+          ? await widget.store.create(_username.text)
           : await widget.store.signIn(_username.text);
     } on Object {
       error = 'Nekaj je šlo narobe. Poskusi znova.';
@@ -165,7 +164,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                   Eyebrow('NASTAVI SVOJO FREKVENCO'),
                                   SizedBox(height: 15),
                                   Text(
-                                    'Izberi svoj\nsignal.',
+                                    'Ustvari svoj\nsignal.',
                                     style: TextStyle(
                                       fontSize: 44,
                                       height: 1.08,
@@ -223,50 +222,19 @@ class _AuthScreenState extends State<AuthScreen> {
                                     ),
                                   ),
                                   SizedBox(height: 26),
-                                  Wrap(
-                                    alignment: WrapAlignment.spaceBetween,
-                                    spacing: 16,
-                                    runSpacing: 8,
-                                    children: [
-                                      Text(
-                                        'Izberi karakter',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                      Text(
-                                        _tone == AvatarTone.blue
-                                            ? 'MODER SIGNAL'
-                                            : 'ROŽNAT SIGNAL',
-                                        style: TextStyle(
-                                          fontSize: 9,
-                                          letterSpacing: 1.3,
-                                          color: RadarColors.tone(_tone),
-                                        ),
-                                      ),
-                                    ],
+                                  Center(
+                                    child: Semantics(
+                                      label: 'Karakter v barvi izbrane teme',
+                                      child: Stickman(key: Key('theme-avatar')),
+                                    ),
                                   ),
-                                  SizedBox(height: 12),
-                                  Row(
-                                    children: [
-                                      for (final tone in AvatarTone.values) ...[
-                                        if (tone == AvatarTone.pink)
-                                          SizedBox(width: 14),
-                                        Expanded(
-                                          child: AvatarChoice(
-                                            key: Key('avatar-${tone.name}'),
-                                            tone: tone,
-                                            selected: _tone == tone,
-                                            onTap: () {
-                                              if (!_busy) {
-                                                setState(() => _tone = tone);
-                                              }
-                                            },
-                                          ),
-                                        ),
-                                      ],
-                                    ],
+                                  Center(
+                                    child: Text(
+                                      context.palette.label,
+                                      style: TextStyle(
+                                        color: context.palette.signal,
+                                      ),
+                                    ),
                                   ),
                                   SizedBox(height: 14),
                                   Row(
@@ -279,7 +247,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                       SizedBox(width: 7),
                                       Expanded(
                                         child: Text(
-                                          'Tvoja barva te spremlja tudi na zemljevidu.',
+                                          'Barva karakterja in pike se prilagaja tvoji temi.',
                                           style: TextStyle(
                                             fontSize: 11,
                                             color: context.palette.muted,

@@ -132,7 +132,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Stickman(tone: widget.profile.tone, size: 78),
+              Stickman(size: 78),
               SizedBox(height: 13),
               Text(
                 widget.profile.username,
@@ -140,10 +140,8 @@ class _RadarMapScreenState extends State<RadarMapScreen>
               ),
               SizedBox(height: 5),
               Text(
-                widget.profile.tone == AvatarTone.blue
-                    ? 'Moder signal'
-                    : 'Rožnat signal',
-                style: TextStyle(color: RadarColors.tone(widget.profile.tone)),
+                '${context.palette.label} signal',
+                style: TextStyle(color: context.palette.signal),
               ),
               SizedBox(height: 10),
               Text(
@@ -178,7 +176,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
 
   @override
   Widget build(BuildContext context) {
-    final accent = RadarColors.tone(widget.profile.tone);
+    final accent = context.palette.signal;
     final ready = _location.state == LocationState.ready;
     final (message, action) = switch (_location.state) {
       LocationState.ready => (
@@ -275,10 +273,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                               ),
                             ),
                             alignment: Alignment.center,
-                            child: Stickman(
-                              tone: widget.profile.tone,
-                              size: 31,
-                            ),
+                            child: Stickman(size: 31),
                           ),
                         ),
                       ),
@@ -412,10 +407,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                                 color: accent.withValues(alpha: .07),
                                 borderRadius: BorderRadius.circular(13),
                               ),
-                              child: Stickman(
-                                tone: widget.profile.tone,
-                                size: 36,
-                              ),
+                              child: Stickman(size: 36),
                             ),
                             SizedBox(width: 13),
                             Expanded(

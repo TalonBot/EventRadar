@@ -7,7 +7,6 @@ import 'package:eventradar/src/cartoon_map.dart';
 import 'package:eventradar/src/cartoon_style.dart';
 import 'package:eventradar/src/location_source.dart';
 import 'package:eventradar/src/profile_store.dart';
-import 'package:eventradar/src/visuals.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
@@ -52,7 +51,6 @@ void main() {
         final style = buildCartoonStyle(
           palette: RadarPalette(id),
           location: const LatLng(46.0514, 14.5060),
-          locationColor: RadarColors.pink,
         );
         expect(() => jsonEncode(style), returnsNormally);
         final sources = style['sources'] as Map;
@@ -66,7 +64,7 @@ void main() {
         );
         expect(
           layers.where((layer) => layer['type'] == 'fill-extrusion').length,
-          4,
+          1,
         );
         expect(
           layers.every(
@@ -77,7 +75,10 @@ void main() {
         );
         final feature = sources[locationSourceId]['data']['features'].single;
         expect(feature['geometry']['coordinates'], [14.5060, 46.0514]);
-        expect(feature['properties']['color'], '#ff79cb');
+        expect(
+          feature['properties']['color'],
+          colorHex(RadarPalette(id).signal),
+        );
         expect(RadarPalette(id).buildingWalls.toSet().length, greaterThan(3));
       },
     );
@@ -124,7 +125,7 @@ void main() {
   });
 
   testWidgets(
-    'walking updates marker; changing theme preserves marker color and camera mode',
+    'walking updates marker; changing theme updates signal color and preserves camera mode',
     (tester) async {
       final profile = ProfileStore(preferences);
       final appearance = AppearanceStore(preferences);
@@ -150,12 +151,19 @@ void main() {
       await tester.tap(find.byKey(const Key('map-perspective')));
       await tester.pumpAndSettle();
       expect(map.controller.is3D, isFalse);
-      await appearance.select(RadarThemeId.rose);
-      await tester.pumpAndSettle();
-      map = tester.widget<CartoonMap>(find.byType(CartoonMap));
-      expect(map.palette.id, RadarThemeId.rose);
-      expect(map.locationColor, RadarColors.blue);
-      expect(map.controller.is3D, isFalse);
+      for (final id in RadarThemeId.values) {
+        final previousColor = map.locationColor;
+        await appearance.select(id);
+        await tester.pumpAndSettle();
+        map = tester.widget<CartoonMap>(find.byType(CartoonMap));
+        expect(map.palette.id, id);
+        expect(map.locationColor, RadarPalette(id).signal);
+        if (id != RadarThemeId.violet) {
+          expect(map.locationColor, isNot(previousColor));
+        }
+        expect(map.location, const LatLng(46.052, 14.508));
+        expect(map.controller.is3D, isFalse);
+      }
       expect(tester.takeException(), isNull);
     },
   );

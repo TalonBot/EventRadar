@@ -22,3 +22,7 @@ Nove preglede dodajava z zaporednimi ID-ji `UI-001`, `UI-002` itd. Posamezen zap
 ## UI-004 — palete in enotne stavbe
 
 Čaka na Tilnov vizualni preizkus. [Popravek, dokazi in scenarij](UI-004-palete-in-stavbe.md). Uspešni avtomatizirani testi niso potrditev izgleda.
+
+## UI-005 — enoten izris in signal teme
+
+[Pregled](UI-005-enoten-izris-in-signal.md): prejšnji popravek streh ni potrjen. Nov enoten izris ter barva karakterja/pike po temi čakata na Tilnov preizkus.

@@ -22,7 +22,11 @@ const buildingHeight = [
   4,
   [
     'to-number',
-    ['get', 'render_height'],
+    [
+      'coalesce',
+      ['get', 'render_height'],
+      9,
+    ],
     9,
   ],
   ['+', buildingBase, 2],
@@ -31,48 +35,6 @@ const buildingFilter = [
   '!',
   ['has', 'hide_3d'],
 ];
-
-// Tile feature IDs are stable, but their low bits are strongly correlated.
-// Reduce before multiplication so the expression remains exactly representable.
-const buildingHash = [
-  '%',
-  [
-    '+',
-    [
-      '*',
-      [
-        '%',
-        [
-          'abs',
-          [
-            'to-number',
-            ['id'],
-            ['get', 'osm_id'],
-            ['get', 'id'],
-            0,
-          ],
-        ],
-        104729,
-      ],
-      48271,
-    ],
-    12820163,
-  ],
-  2147483647,
-];
-// A tiny deterministic offset separates equally high overlapping source parts.
-// It never depends on the selected palette or current tile/camera.
-const buildingRoofTop = [
-  '+',
-  buildingHeight,
-  [
-    '/',
-    ['%', buildingHash, 257],
-    1024,
-  ],
-];
-const buildingWallTop = ['-', buildingRoofTop, 1.0];
-const buildingRoofBase = ['-', buildingRoofTop, .85];
 
 List<Object> _variedColor(List<String> colors) => [
   'match',
@@ -149,7 +111,7 @@ Map<String, dynamic> buildCartoonStyle({
   required RadarPalette palette,
   Map<String, dynamic>? tileJson,
   LatLng? location,
-  Color locationColor = const Color(0xFF52C2FF),
+  Color? locationColor,
 }) {
   Map<String, dynamic> fill(
     String id,
@@ -243,7 +205,7 @@ Map<String, dynamic> buildCartoonStyle({
       cartoonSourceId: source,
       locationSourceId: {
         'type': 'geojson',
-        'data': locationFeatures(location, locationColor),
+        'data': locationFeatures(location, locationColor ?? palette.signal),
       },
     },
     'layers': [
@@ -357,48 +319,21 @@ Map<String, dynamic> buildCartoonStyle({
           'fill-translate': [4, 6],
         },
       },
-      for (final (kind, condition) in <(String, Object)>[
-        ('houses', ['<', buildingHeight, 12]),
-        (
-          'blocks',
-          [
-            'all',
-            ['>=', buildingHeight, 12],
-            ['<', buildingHeight, 28],
-          ],
-        ),
-        ('towers', ['>=', buildingHeight, 28]),
-      ])
-        {
-          'id': 'buildings-$kind',
-          'type': 'fill-extrusion',
-          'source': cartoonSourceId,
-          'source-layer': 'building',
-          'minzoom': 14,
-          'filter': ['all', buildingFilter, condition],
-          'paint': {
-            'fill-extrusion-color': _variedColor(palette.buildingWalls),
-            'fill-extrusion-base': buildingBase,
-            'fill-extrusion-height': buildingWallTop,
-            'fill-extrusion-opacity': 1,
-            'fill-extrusion-vertical-gradient': true,
-          },
-        },
-      // Walls finish 1 m below the roof surface; the cap starts .15 m above
-      // the wall top. No shared faces between separate extrusion draw calls.
+      // One opaque extrusion pass shares depth testing across every height.
+      // A second roof extrusion can intersect roof triangles from other layers.
       {
-        'id': 'building-roofs',
+        'id': 'buildings',
         'type': 'fill-extrusion',
         'source': cartoonSourceId,
         'source-layer': 'building',
         'minzoom': 14,
         'filter': buildingFilter,
         'paint': {
-          'fill-extrusion-color': _variedColor(palette.buildingRoofs),
-          'fill-extrusion-base': buildingRoofBase,
-          'fill-extrusion-height': buildingRoofTop,
+          'fill-extrusion-color': _variedColor(palette.buildingWalls),
+          'fill-extrusion-base': buildingBase,
+          'fill-extrusion-height': buildingHeight,
           'fill-extrusion-opacity': 1,
-          'fill-extrusion-vertical-gradient': false,
+          'fill-extrusion-vertical-gradient': true,
         },
       },
       {
@@ -455,9 +390,9 @@ Map<String, dynamic> buildCartoonStyle({
         },
       },
       for (final (id, radius, opacity, blur) in [
-        ('location-glow', 22, .18, .4),
-        ('location-ring', 13, .25, 0.0),
-        ('location-dot', 7, 1.0, 0.0),
+        ('location-glow', 28, .25, .4),
+        ('location-ring', 17, .35, 0.0),
+        ('location-dot', 9, 1.0, 0.0),
       ])
         {
           'id': id,

@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import 'profile_store.dart';
 import 'appearance.dart';
 
 abstract final class RadarColors {
@@ -13,7 +12,6 @@ abstract final class RadarColors {
   static const pink = Color(0xFFFF79CB);
   static const muted = Color(0xFF9C9CB6);
   static const line = Color(0xFF303047);
-  static Color tone(AvatarTone tone) => tone == AvatarTone.blue ? blue : pink;
 }
 
 class Atmosphere extends StatelessWidget {
@@ -344,13 +342,12 @@ class _RadarPainter extends CustomPainter {
 }
 
 class Stickman extends StatelessWidget {
-  const Stickman({super.key, required this.tone, this.size = 82});
-  final AvatarTone tone;
+  const Stickman({super.key, this.size = 82});
   final double size;
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size(size * .72, size),
-    painter: _StickmanPainter(RadarColors.tone(tone)),
+    painter: _StickmanPainter(context.palette.signal),
   );
 }
 
@@ -399,78 +396,6 @@ class _StickmanPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _StickmanPainter oldDelegate) =>
       oldDelegate.color != color;
-}
-
-class AvatarChoice extends StatelessWidget {
-  const AvatarChoice({
-    super.key,
-    required this.tone,
-    required this.selected,
-    required this.onTap,
-  });
-  final AvatarTone tone;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final color = RadarColors.tone(tone);
-    final name = tone == AvatarTone.blue ? 'Moder' : 'Rožnat';
-    return Semantics(
-      label: '$name stickman',
-      selected: selected,
-      button: true,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(22),
-          child: AnimatedContainer(
-            duration: Duration(milliseconds: 180),
-            padding: EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              color: color.withValues(alpha: selected ? .09 : .025),
-              border: Border.all(
-                color: selected ? color : context.palette.line,
-                width: selected ? 1.5 : 1,
-              ),
-              boxShadow: selected
-                  ? [
-                      BoxShadow(
-                        color: color.withValues(alpha: .10),
-                        blurRadius: 22,
-                      ),
-                    ]
-                  : [],
-            ),
-            child: Column(
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: Icon(
-                    selected
-                        ? Icons.check_circle_rounded
-                        : Icons.circle_outlined,
-                    color: selected ? color : context.palette.line,
-                    size: 19,
-                  ),
-                ),
-                Stickman(tone: tone),
-                SizedBox(height: 10),
-                Text(
-                  name,
-                  style: TextStyle(
-                    color: selected ? color : context.palette.muted,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class RoundControl extends StatelessWidget {

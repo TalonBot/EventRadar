@@ -2,7 +2,7 @@ import 'package:eventradar/main.dart';
 import 'package:eventradar/src/location_source.dart';
 import 'package:eventradar/src/map_screen.dart';
 import 'package:eventradar/src/profile_store.dart';
-import 'package:eventradar/src/visuals.dart';
+import 'package:eventradar/src/appearance.dart';
 import 'package:eventradar/src/cartoon_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,56 +68,58 @@ void main() {
   });
 
   for (final tone in AvatarTone.values) {
-    testWidgets('signup reaches map and uses ${tone.name} location marker', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(
-        EventRadarApp(
-          store: store,
-          loadMapTiles: false,
-          locationSource: const TestLocation(
-            RadarLocation(LocationState.ready, LatLng(46.0569, 14.5058)),
+    testWidgets(
+      'signup reaches map with themed signal (${tone.name} legacy case)',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(
+          EventRadarApp(
+            store: store,
+            loadMapTiles: false,
+            locationSource: const TestLocation(
+              RadarLocation(LocationState.ready, LatLng(46.0569, 14.5058)),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Tvoj svet.\nTvoj utrip.'), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const Key('switch-auth')));
-      await tester.tap(find.byKey(const Key('switch-auth')));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const Key('username')),
-        'Radar_${tone.name}',
-      );
-      await tester.ensureVisible(find.byKey(Key('avatar-${tone.name}')));
-      await tester.tap(find.byKey(Key('avatar-${tone.name}')));
-      await tester.ensureVisible(find.byKey(const Key('submit')));
-      await tester.tap(find.byKey(const Key('submit')));
-      await tester.pumpAndSettle();
-      expect(find.byType(RadarMapScreen), findsOneWidget);
-      expect(store.activeProfile?.tone, tone);
-      expect(
-        tester.widget<CartoonMap>(find.byType(CartoonMap)).locationColor,
-        RadarColors.tone(tone),
-      );
-      expect(find.text('Ti si tukaj'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await store.signOut();
-      await tester.pumpAndSettle();
-      expect(find.text('Tvoj svet.\nTvoj utrip.'), findsOneWidget);
-      await tester.enterText(
-        find.byKey(const Key('username')),
-        'Radar_${tone.name}',
-      );
-      await tester.ensureVisible(find.byKey(const Key('submit')));
-      await tester.tap(find.byKey(const Key('submit')));
-      await tester.pumpAndSettle();
-      expect(find.byType(RadarMapScreen), findsOneWidget);
-    });
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Tvoj svet.\nTvoj utrip.'), findsOneWidget);
+        await tester.ensureVisible(find.byKey(const Key('switch-auth')));
+        await tester.tap(find.byKey(const Key('switch-auth')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('username')),
+          'Radar_${tone.name}',
+        );
+        expect(find.byKey(const Key('theme-avatar')), findsOneWidget);
+        expect(find.byKey(const Key('avatar-blue')), findsNothing);
+        expect(find.byKey(const Key('avatar-pink')), findsNothing);
+        await tester.ensureVisible(find.byKey(const Key('submit')));
+        await tester.tap(find.byKey(const Key('submit')));
+        await tester.pumpAndSettle();
+        expect(find.byType(RadarMapScreen), findsOneWidget);
+        expect(store.activeProfile?.username, 'Radar_${tone.name}');
+        expect(
+          tester.widget<CartoonMap>(find.byType(CartoonMap)).locationColor,
+          const RadarPalette(RadarThemeId.violet).signal,
+        );
+        expect(find.text('Ti si tukaj'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await store.signOut();
+        await tester.pumpAndSettle();
+        expect(find.text('Tvoj svet.\nTvoj utrip.'), findsOneWidget);
+        await tester.enterText(
+          find.byKey(const Key('username')),
+          'Radar_${tone.name}',
+        );
+        await tester.ensureVisible(find.byKey(const Key('submit')));
+        await tester.tap(find.byKey(const Key('submit')));
+        await tester.pumpAndSettle();
+        expect(find.byType(RadarMapScreen), findsOneWidget);
+      },
+    );
   }
 
   testWidgets(
