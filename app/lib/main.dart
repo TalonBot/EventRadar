@@ -1,0 +1,71 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'src/auth_screen.dart';
+import 'src/location_source.dart';
+import 'src/map_screen.dart';
+import 'src/profile_store.dart';
+import 'src/visuals.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: RadarColors.background,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
+  final preferences = await SharedPreferences.getInstance();
+  runApp(EventRadarApp(store: ProfileStore(preferences)));
+}
+
+class EventRadarApp extends StatefulWidget {
+  const EventRadarApp({
+    super.key,
+    required this.store,
+    this.locationSource = const DeviceLocationSource(),
+    this.loadMapTiles = true,
+  });
+
+  final ProfileStore store;
+  final LocationSource locationSource;
+  final bool loadMapTiles;
+
+  @override
+  State<EventRadarApp> createState() => _EventRadarAppState();
+}
+
+class _EventRadarAppState extends State<EventRadarApp> {
+  bool _creating = false;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'EventRadar',
+    debugShowCheckedModeBanner: false,
+    theme: radarTheme,
+    home: ListenableBuilder(
+      listenable: widget.store,
+      builder: (context, _) {
+        final profile = widget.store.activeProfile;
+        if (profile != null) {
+          return RadarMapScreen(
+            profile: profile,
+            store: widget.store,
+            locationSource: widget.locationSource,
+            loadTiles: widget.loadMapTiles,
+          );
+        }
+        return AuthScreen(
+          key: ValueKey(_creating),
+          creating: _creating,
+          store: widget.store,
+          onSwitch: () => setState(() => _creating = !_creating),
+          onComplete: () => setState(() => _creating = false),
+        );
+      },
+    ),
+  );
+}

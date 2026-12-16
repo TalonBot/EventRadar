@@ -1,0 +1,24 @@
+# Zazene razvojno aplikacijo v vidnem Android emulatorju.
+param([string]$Device = 'emulator-5554')
+
+$ErrorActionPreference = 'Stop'
+& (Join-Path $PSScriptRoot 'zazeni-emulator.ps1')
+$sdkRoot = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
+$adb = Join-Path $sdkRoot 'platform-tools\adb.exe'
+$deadline = (Get-Date).AddMinutes(3)
+do {
+    $deviceLines = @(& $adb devices)
+    $available = $deviceLines | Where-Object { $_ -match ('^' + [regex]::Escape($Device) + '\s+device$') }
+    $booted = if ($available) { (& $adb -s $Device shell getprop sys.boot_completed) -join '' } else { '' }
+    if ($booted.Trim() -eq '1') { break }
+    if ((Get-Date) -ge $deadline) { throw "Naprava $Device se ni zagnala. Preveri flutter devices." }
+    Start-Sleep -Seconds 2
+} while ($true)
+
+Push-Location (Join-Path (Split-Path $PSScriptRoot -Parent) 'app')
+try {
+    & flutter run -d $Device
+    if ($LASTEXITCODE -ne 0) { throw 'Zagon aplikacije ni uspel. Preveri izpis zgoraj.' }
+} finally {
+    Pop-Location
+}

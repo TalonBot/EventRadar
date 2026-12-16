@@ -2,7 +2,7 @@
 
 ## Okolje
 
-EventRadar je načrtovan v Flutterju. Mapa `app/` trenutno vsebuje samo README: aplikacije in APK-ja še ni. Pripravljen Android telefon omogoča prihodnje preizkušanje, sam po sebi pa ne pomeni delujoče aplikacije.
+EventRadar ima prvi [Flutter prototip za Android](../app/README.md): lokalno prijavo, ustvarjanje profila z izbiro karakterja in temen zemljevid. V tej fazi še ni dogodkov ali strežniških funkcij.
 
 Za delo uporabljava Flutter, Android Studio, Android SDK in Android Emulator. Za prostoročno označevanje posnetkov uporabljava ShareX. SDK, emulatorji in namestitve so lokalni ter ne sodijo v Git.
 
@@ -11,6 +11,8 @@ Nameščeno 16. 12. 2026: Android Studio 2026.2.3.6, Android SDK API 36 z Build 
 Za oblikovanje je dodana Figma Desktop 126.13.5. Prijavo v aplikacijo opravi Tilen. Za neposredno sodelovanje s Figmo v pogovoru mora povezati še svoj račun Figma; namestitev namizne aplikacije sama ne vzpostavi te povezave. Prva faza je [interaktivni vizualni prototip](../vault/odlocitve.md) z drsenjem in navigacijo med zasloni.
 
 ## Zagon virtualnega telefona
+
+Za sprotno delo je na namizju še **EventRadar - Aplikacija**: zažene emulator in aplikacijo ter pusti odprt razvojni terminal za osveževanje. Enako iz korena projekta zažene `.\scripts\zazeni-aplikacijo.ps1`. Če uporabljaš drug ID naprave, dodaj `-Device emulator-5556`.
 
 Na namizju sta pripravljeni tudi bližnjici **EventRadar - Android** in **EventRadar - Oznaci zaslon**. Prva zažene virtualni telefon, druga zajame njegov trenutni zaslon in odpre ShareX urejevalnik. Prvi zagon Androida lahko traja dlje.
 
@@ -23,7 +25,9 @@ flutter devices
 
 Privzeta naprava je `EventRadar_Pixel_7_API_36`. Uporabiš lahko tudi Android Studio > More Actions > Virtual Device Manager oziroma Tools > Device Manager ter gumb za zagon naprave.
 
-Ko vzpostaviva Flutter projekt v `app/`, ga zaženeva na ID-ju, ki ga vrne `flutter devices`:
+V tej napravi je vključena fizična tipkovnica (`hw.keyboard=yes`). Za preizkus lokacije je GPS emulatorja nastavljen na Ljubljano (46.0569, 14.5058); to je testni položaj virtualnega telefona, ne lokacija uporabnika ali računalnika. Položaj lahko spremeniš v razširjenih kontrolah emulatorja pod **Location**.
+
+Flutter projekt v `app/` zaženeva na ID-ju, ki ga vrne `flutter devices`:
 
 ```powershell
 cd app
@@ -31,7 +35,7 @@ flutter pub get
 flutter run -d emulator-5554
 ```
 
-`emulator-5554` je primer; uporabi dejanski ID. V aktivnem Flutter terminalu `r` osveži spremembe, `R` znova zažene aplikacijo in `q` ustavi razvojni zagon. Teh ukazov za aplikacijo še ni mogoče izvesti, dokler `app/pubspec.yaml` ne obstaja.
+`emulator-5554` je primer; uporabi dejanski ID. V aktivnem Flutter terminalu `r` osveži spremembe, `R` znova zažene aplikacijo in `d` odklopi razvojno sejo ter pusti aplikacijo odprto. Med delom aplikacijo sproti prikazujeva v vidnem emulatorju, da Tilen lahko takoj poda pripombe.
 
 ## Obkroži, napiši in pošlji pripombo
 

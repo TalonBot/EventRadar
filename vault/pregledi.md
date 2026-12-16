@@ -3,6 +3,7 @@
 | ID | Sprememba | Stanje | Dokaz |
 | --- | --- | --- | --- |
 | OKOLJE-001 | Priprava Android emulatorja in označevanja posnetkov | Čaka na uporabniški preizkus; tehnično preverjeno | [Navodila](../dokumentacija/lokalno-preizkusanje.md) |
+| UI-001 | Prijava, dva karakterja in temen zemljevid | Čaka na uporabniški preizkus | [Pregled in posnetki](UI-001-zacetni-zasloni.md) |
 
 ## OKOLJE-001 — tehnično preverjanje 16. 12. 2026
 

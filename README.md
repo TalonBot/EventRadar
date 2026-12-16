@@ -6,7 +6,7 @@ EventRadar razvijava kot mobilno aplikacijo za odkrivanje dogodkov v Sloveniji p
 
 ## Stanje projekta
 
-Trenutno pripravljava zasnovo in prototipno dokumentacijo. Mobilna aplikacija, podatkovna baza in uvoznik še niso implementirani. Rok mejnika je **20. november 2026 ob 08.00 (Europe/Ljubljana)**.
+V `app/` je prvi Flutter prototip za Android: lokalna prijava, ustvarjanje profila z modrim ali rožnatim karakterjem in temen zemljevid z lokacijo naprave. Trenutna faza se osredotoča na izgled in navigacijo; dogodki, strežniška avtentikacija, podatkovna baza in uvoznik še niso implementirani. [Zagon in preizkus](app/README.md). Rok prvotnega mejnika zasnove je bil **20. november 2026 ob 08.00 (Europe/Ljubljana)**.
 
 ## Načrtovane funkcionalnosti
 
@@ -24,7 +24,7 @@ Komentarje in ročni vnos organizatorjev bova obravnavala kot razširitev po osn
 | Mobilna aplikacija | Flutter in Dart |
 | Podatki in prijava | Supabase, PostgreSQL, Supabase Auth in RLS |
 | Uvoz dogodkov | Python |
-| Zemljevid | OpenStreetMap; knjižnico in ponudnika ploščic še izbereva |
+| Zemljevid | flutter_map in OpenStreetMap s temnim barvnim filtrom |
 | Organizacija in preverjanje | GitHub Issues, Pull Requests in GitHub Actions |
 
 Tehnologije izhajajo iz že pripravljene zasnove. Odprte odločitve spremljava v [načrtu dela](dokumentacija/nacrt-dela.md).
@@ -33,11 +33,12 @@ Tehnologije izhajajo iz že pripravljene zasnove. Odprte odločitve spremljava v
 
 ```text
 .github/workflows/   začetno preverjanje projekta
-app/                prostor za mobilno aplikacijo Flutter
+app/                interaktivni vizualni prototip Flutter za Android
 importer/           prostor za uvoznik Python
 supabase/           prostor za shemo in migracije podatkovne baze
 dokumentacija/      obstoječa zasnova, mockup, načrt dela in pregled mejnika
 scripts/            lokalna preverjanja, ki jih izvaja tudi CI
+vault/              ločen oblikovalski spomin in razvrščene slikovne reference
 ```
 
 ## Dokumentacija in delo
@@ -58,6 +59,6 @@ Za trenutno preverjanje potrebujeva Python 3.12 brez dodatnih paketov. Iz korena
 python scripts/check_project.py
 ```
 
-Preveriva zahtevane datoteke, vsebino Wordovega dokumenta, vključeno sliko mockupa in lokalne povezave v Markdownu. Enak ukaz izvaja workflow ob pushu, pull requestu ali ročnem zagonu. Flutter build in preverjanja uvoznika dodava ob njuni implementaciji.
+Preveriva zahtevane datoteke, vsebino Wordovega dokumenta, vključeno sliko mockupa in lokalne povezave v Markdownu. Enak ukaz izvaja workflow ob pushu, pull requestu ali ročnem zagonu. Za aplikacijo v `app/` izvajava še `flutter analyze`, `flutter test` in `flutter build apk --debug`; podrobnosti so v njenem README.
 
 Spremembe pripravljava na vsebinskih vejah, jih poveževa z nalogo ter jih pred združitvijo medsebojno pregledava. Gesel, dostopnih žetonov in ključa Supabase `service_role` ne vključujeva v repozitorij.

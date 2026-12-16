@@ -31,6 +31,14 @@ REQUIRED = (
     "vault/posnetki/README.md",
     "scripts/zazeni-emulator.ps1",
     "scripts/oznaci-zaslon.ps1",
+    "scripts/zazeni-aplikacijo.ps1",
+    "app/pubspec.yaml",
+    "app/pubspec.lock",
+    "app/lib/main.dart",
+    "app/test/prototype_test.dart",
+    "app/android/app/src/main/AndroidManifest.xml",
+    "vault/reference/README.md",
+    "vault/UI-001-zacetni-zasloni.md",
 )
 
 
