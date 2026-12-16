@@ -42,6 +42,8 @@ scripts/            lokalna preverjanja, ki jih izvaja tudi CI
 
 ## Dokumentacija in delo
 
+- [EventRadar vault za izgled aplikacije](vault/README.md)
+- [Lokalni emulator in označevanje popravkov](dokumentacija/lokalno-preizkusanje.md)
 - [Kazalo dokumentacije in pregled zahtev](dokumentacija/README.md)
 - [Načrt razvoja in razdelitev odgovornosti](dokumentacija/nacrt-dela.md)
 - [Pripravljene začetne naloge](dokumentacija/zacetne-naloge.md)

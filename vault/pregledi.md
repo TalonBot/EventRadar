@@ -1,0 +1,18 @@
+# Vrsta vizualnih pregledov
+
+| ID | Sprememba | Stanje | Dokaz |
+| --- | --- | --- | --- |
+| OKOLJE-001 | Priprava Android emulatorja in označevanja posnetkov | Čaka na uporabniški preizkus; tehnično preverjeno | [Navodila](../dokumentacija/lokalno-preizkusanje.md) |
+
+## OKOLJE-001 — tehnično preverjanje 16. 12. 2026
+
+- Android Pixel 7 z API 36 se je zagnal do domačega zaslona; `sys.boot_completed` je vrnil `1`.
+- Flutter prepozna napravo `emulator-5554`; Android toolchain in licence so veljavni.
+- Skripta za zagon prepozna že odprt emulator in ne zažene drugega.
+- Zajem ustvari lokalno sliko PNG in jo odpre v ShareX Image Editor z orodji za obris, puščice in besedilo; prikaz je pregledan.
+- Ob ponovnem zajemu je en prenos ADB spodletel; skripta sedaj prenos ponovi največ trikrat in preveri, da slika ni prazna.
+- Bližnjici na namizju: `EventRadar - Android` in `EventRadar - Oznaci zaslon`.
+- Uporabniški preizkus: odpri bližnjico za označevanje, obkroži del zaslona, dodaj pripombo, shrani sliko in jo priloži pogovoru.
+- Tilnova potrditev: še ni podana. To ni preizkus aplikacije EventRadar, saj še ni implementirana.
+
+Nove preglede dodajava z zaporednimi ID-ji `UI-001`, `UI-002` itd. Posamezen zapis ustvariva iz [predloge](predloga-pregleda.md).

@@ -1,0 +1,23 @@
+# EventRadar vault — izgled aplikacije
+
+Samostojen Markdown vault v repozitoriju EventRadar, ločen od Obsidiana za Roblox. Bereva ga v urejevalniku ali na GitHubu; dodatna aplikacija ni potrebna. Namen je ohraniti uporabnikove pripombe in preverjene odločitve o izgledu.
+
+## Kazalo
+
+- [Kaj deluje](dobro.md)
+- [Kaj ne deluje](slabo.md)
+- [Odločitve in odprta vprašanja](odlocitve.md)
+- [Vrsta vizualnih pregledov](pregledi.md)
+- [Predloga posameznega pregleda](predloga-pregleda.md)
+- [Zagon in označevanje popravkov](../dokumentacija/lokalno-preizkusanje.md)
+- [Obstoječi koncept](../dokumentacija/mockupi/koncept.png)
+
+## Način dela
+
+1. Pred spremembo prebereva relevantne zapise in obstoječi koncept.
+2. Za spremembo ustvariva zapis iz predloge: zaslon, problem, pričakovani rezultat in scenarij.
+3. Priloživa posnetek pred in po spremembi ter oznako commita. Slike shranjujeva v `vault/posnetki/`; začasne lokalne zajeme lahko hraniva v prezrti `.local-review/`.
+4. Asistent opravi tehnično preverjanje. Tilen spremembo vidi in preizkusi v aplikaciji.
+5. Šele po uporabnikovi potrditvi označiva pregled kot potrjen in ugotovitev dodava med dobro/slabo. Predlogi do takrat ostanejo predlogi.
+
+Stanja: **predlog → v delu → čaka na uporabniški preizkus → potrjeno / zavrnjeno**. Uspešen tehnični test sam po sebi ni vizualna potrditev.

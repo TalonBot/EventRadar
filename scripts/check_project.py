@@ -10,6 +10,7 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = (
     "README.md",
+    "AGENTS.md",
     ".gitignore",
     ".github/workflows/ci.yml",
     "app/README.md",
@@ -20,6 +21,16 @@ REQUIRED = (
     "dokumentacija/zacetne-naloge.md",
     "dokumentacija/mockupi/koncept.png",
     "dokumentacija/EventRadar_Prototipna_Dokumentacija.docx",
+    "dokumentacija/lokalno-preizkusanje.md",
+    "vault/README.md",
+    "vault/dobro.md",
+    "vault/slabo.md",
+    "vault/odlocitve.md",
+    "vault/pregledi.md",
+    "vault/predloga-pregleda.md",
+    "vault/posnetki/README.md",
+    "scripts/zazeni-emulator.ps1",
+    "scripts/oznaci-zaslon.ps1",
 )
 
 
@@ -31,8 +42,8 @@ def main():
             errors.append(f"Manjka zahtevana datoteka ali je prazna: {name}")
 
     # Pregledava le projektne mape, da lokalna okolja ne vplivajo na CI.
-    markdown = [ROOT / "README.md"]
-    for folder in ("app", "importer", "supabase", "dokumentacija"):
+    markdown = [ROOT / "README.md", ROOT / "AGENTS.md"]
+    for folder in ("app", "importer", "supabase", "dokumentacija", "vault"):
         markdown.extend((ROOT / folder).rglob("*.md"))
     for path in markdown:
         if not path.is_file():
