@@ -145,7 +145,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
               ),
               SizedBox(height: 10),
               Text(
-                'Profil je shranjen na tej napravi.',
+                widget.profile.email,
                 style: TextStyle(color: context.palette.muted, fontSize: 12),
               ),
               SizedBox(height: 24),

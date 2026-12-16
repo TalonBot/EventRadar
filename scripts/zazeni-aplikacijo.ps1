@@ -1,5 +1,5 @@
 # Zazene razvojno aplikacijo v vidnem Android emulatorju.
-param([string]$Device = 'emulator-5554')
+param([string]$Device = 'emulator-5554', [string]$AuthConfig = '')
 
 $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'zazeni-emulator.ps1')
@@ -17,7 +17,14 @@ do {
 
 Push-Location (Join-Path (Split-Path $PSScriptRoot -Parent) 'app')
 try {
-    & flutter run -d $Device
+    $flutterArgs = @('run', '-d', $Device)
+    $configPath = if ($AuthConfig) { $AuthConfig } else { Join-Path (Get-Location) 'auth.local.json' }
+    if (Test-Path -LiteralPath $configPath) {
+        $flutterArgs += ('--dart-define-from-file=' + (Resolve-Path -LiteralPath $configPath).Path)
+    } elseif ($AuthConfig) {
+        throw 'Datoteka z javno konfiguracijo prijave ni najdena.'
+    }
+    & flutter @flutterArgs
     if ($LASTEXITCODE -ne 0) { throw 'Zagon aplikacije ni uspel. Preveri izpis zgoraj.' }
 } finally {
     Pop-Location

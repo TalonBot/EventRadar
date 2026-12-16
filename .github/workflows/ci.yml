@@ -23,7 +23,7 @@ jobs:
       - name: Preverjanje strukture in dokumentacije
         run: python scripts/check_project.py
   flutter:
-    name: Flutter prototip za Android
+    name: Flutter aplikacija za Android
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:

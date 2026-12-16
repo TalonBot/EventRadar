@@ -12,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/fake_auth_api.dart';
+
 class WalkingLocation extends LocationSource {
   WalkingLocation(this.updates);
   final StreamController<RadarLocation> updates;
@@ -34,11 +36,11 @@ void main() {
     'theme is restored independently of character and sign-in state',
     () async {
       final appearance = AppearanceStore(preferences);
-      final profile = ProfileStore(preferences);
-      await profile.create('Radar', AvatarTone.pink);
+      final profile = ProfileStore(api: FakeAuthApi(profile: testProfile));
+      await profile.ready;
       await appearance.select(RadarThemeId.ocean);
       expect(AppearanceStore(preferences).selected, RadarThemeId.ocean);
-      expect(ProfileStore(preferences).activeProfile?.tone, AvatarTone.pink);
+      expect(profile.activeProfile?.id, testProfile.id);
       await profile.signOut();
       expect(AppearanceStore(preferences).selected, RadarThemeId.ocean);
     },
@@ -94,13 +96,13 @@ void main() {
   testWidgets('theme picker recolors the app without losing username input', (
     tester,
   ) async {
-    final store = ProfileStore(preferences);
+    final store = ProfileStore(api: FakeAuthApi());
     final appearance = AppearanceStore(preferences);
     await tester.pumpWidget(
       EventRadarApp(store: store, appearance: appearance, loadMapTiles: false),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('username')), 'Tilen');
+    await tester.enterText(find.byKey(const Key('email')), 'tilen@example.com');
     await tester.tap(find.byKey(const Key('theme-picker')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('theme-ocean')));
@@ -114,9 +116,9 @@ void main() {
     );
     Navigator.of(sheetContext).pop();
     await tester.pumpAndSettle();
-    expect(find.text('Tilen'), findsOneWidget);
+    expect(find.text('tilen@example.com'), findsOneWidget);
     expect(
-      Theme.of(tester.element(find.byKey(const Key('username'))))
+      Theme.of(tester.element(find.byKey(const Key('email'))))
           .colorScheme
           .primary,
       const RadarPalette(RadarThemeId.ocean).accent,
@@ -127,9 +129,9 @@ void main() {
   testWidgets(
     'walking updates marker; changing theme updates signal color and preserves camera mode',
     (tester) async {
-      final profile = ProfileStore(preferences);
+      final profile = ProfileStore(api: FakeAuthApi(profile: testProfile));
       final appearance = AppearanceStore(preferences);
-      await profile.create('Sprehajalec', AvatarTone.blue);
+      await profile.ready;
       final updates = StreamController<RadarLocation>();
       addTearDown(updates.close);
       await tester.pumpWidget(
@@ -171,8 +173,8 @@ void main() {
   testWidgets(
     'backgrounding stops walking updates and resume starts them again',
     (tester) async {
-      final profile = ProfileStore(preferences);
-      await profile.create('Sprehajalec', AvatarTone.blue);
+      final profile = ProfileStore(api: FakeAuthApi(profile: testProfile));
+      await profile.ready;
       final updates = StreamController<RadarLocation>.broadcast();
       addTearDown(updates.close);
       await tester.pumpWidget(

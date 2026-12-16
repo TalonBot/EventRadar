@@ -1,5 +1,5 @@
 name: eventradar
-description: "EventRadar — interaktivni vizualni prototip za Android."
+description: "EventRadar — mobilna aplikacija s prijavo in 3D zemljevidom."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -40,6 +40,9 @@ dependencies:
   url_launcher: ^6.3.3
   maplibre_gl: ^0.28.1
   http: ^1.7.0
+  supabase_flutter: 2.18.5
+  flutter_secure_storage: 11.2.0
+  app_links: 7.2.2
 
 dev_dependencies:
   flutter_test:

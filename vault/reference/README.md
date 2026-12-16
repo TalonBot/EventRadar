@@ -75,3 +75,14 @@ Izvor: štiri nove slikovne priloge v pogovoru, arhivirane iz začasnih datotek.
 | UI-005-N1 | [Preostali trikotniki](slabe/UI-005-N1-stresni-trikotniki.png) | Tilen: prejšnji popravek ni prepričljiv; agent na posnetku vidi večbarvne trikotnike na strehah. Slab primer izvedbe, ne zavrnitev palete. Izvor: nova slikovna priloga v pogovoru. | Nova izvedba v eni 3D plasti čaka na uporabniški preizkus |
 
 [Pregled UI-005](../UI-005-enoten-izris-in-signal.md).
+
+## Reference nastavitev avtentikacije
+
+To sta uporabnikova posnetka nastavitev, ne vizualna navdiha za aplikacijo. Shranjena med dobre primere konteksta po začasni presoji agenta; sami sliki še ne dokazujeta končne varne konfiguracije.
+
+| ID | Slika | Kaj upoštevava | Stanje |
+| --- | --- | --- | --- |
+| REF-010 | [Supabase Data API](dobre/REF-010-nastavitve-supabase.png) | Predlagano: samodejni RLS vključen, samodejni GRANT izključen; slika sama kaže še stanje pred priporočilom | Končne nastavitve niso preverjene |
+| REF-011 | [Google ponudnik](dobre/REF-011-google-oauth-nastavitve.png) | Uporabnikova faza nastavitev; prazni Client ID/Secret, nonce/email stikali izključeni. Skrivnosti na sliki niso prikazane | OAuth je treba dokončati |
+
+Izvor: novi slikovni prilogi v tem koraku. [Pregled UI-006](../UI-006-prava-prijava.md).

@@ -1,6 +1,6 @@
 # Mobilna aplikacija
 
-Interaktivni prototip: lokalna prijava, uporabniško ime, stickman v barvi teme, stiliziran 3D zemljevid in šest barvnih tem. Profil, prijava in tema se ohranijo na napravi. To ni strežniška avtentikacija; brez gesla, Supabase in dogodkov.
+Flutter aplikacija s prijavo Supabase Auth, karakterjem v barvi teme, stiliziranim 3D zemljevidom in šestimi temami. Dogodki še niso implementirani. Prijavni ponudniki in resničen tok zahtevajo nastavitev projekta.
 
 ## Zagon za Android
 
@@ -13,15 +13,21 @@ flutter run -d emulator-5554
 
 V aktivnem terminalu `r` osveži spremembe, `R` znova zažene aplikacijo in `d` odklopi razvojno sejo ter pusti aplikacijo odprto. ID naprave preveri z `flutter devices`.
 
-## Uporabniški preizkus
+## Prijava in preizkus
 
-1. Ob prvem zagonu izberi **Ustvari račun**. Vpiši 3–20 znakov. Karakter samodejno prevzame izrazitejšo barvo izbrane teme.
-2. Potrdi **Ustvari račun**. Odpre se 3D zemljevid; premikaj ga in spreminjaj povečavo. Gumb **3D/2D** preklopi naklon kamere; kompas poravna pogled proti severu. Z dvema prstoma lahko spreminjaš naklon in vrtenje.
-3. Izberi **Pokaži mojo lokacijo** in dovoli dostop v Androidovem pogovornem oknu. Večja pika z belo obrobo uporablja izrazitejši signal izbrane teme. Emulator kaže simulirano lokacijo naprave, ne lokacije računalnika. Ob dovoljeni lokaciji se položaj med uporabo posodablja pri premiku vsaj 5 m. Ročno premikanje kamere ustavi sledenje; lokacijski gumb ga ponovno vključi. Ob odhodu v ozadje se naročnina prekine.
-4. Brez dovoljenja ostane prikazan predogled Ljubljane, brez lažne lokacijske pike. Izklopljena lokacija, trajna zavrnitev in neuspešno določanje imajo svoja obvestila in možnost ponovnega poskusa oziroma nastavitev.
-5. Tapni karakter zgoraj desno za profil in odjavo. Obstoječ profil se prijavi samo z uporabniškim imenom. Ponovni zagon prijavljenega uporabnika odpre neposredno zemljevid.
-6. Obrazca se pomikata tudi z odprto tipkovnico. Za vizualne pripombe uporabi [zajem v ShareX](../dokumentacija/lokalno-preizkusanje.md).
-7. Pri ikoni palete izberi **Glass Purple**, **Sunset**, **Vice City**, **Monochrome**, **Ocean** ali **Rožnata**. Prebarvajo se vmesnik, obrazci, površine, gumbi in svet. Karakter in lokacijska pika se sproti prilagodita temi. Izbira je dostopna tudi pred prijavo in se shrani za naslednji zagon.
+Nova avtentikacija uporablja Supabase Auth. Prijava potrebuje e-pošto in geslo; nov račun še uporabniško ime, dolgo geslo in potrditev gesla. Google uporablja zunanji brskalnik s PKCE. Podprti so potrditev e-pošte, ponovno pošiljanje potrditve, ponastavitev gesla in varno shranjena seja. Lokalna prototipna imena ne štejejo kot pravi računi.
+
+Pred zagonom kopiraj `auth.example.json` v prezrti `auth.local.json` ter dodaj HTTPS Project URL in javni publishable ključ. Nato:
+
+```sh
+flutter run -d emulator-5554 --dart-define-from-file=auth.local.json
+```
+
+Brez konfiguracije je prijavni zaslon viden, prijavna dejanja pa onemogočena. Nikoli ne dodajaj Google Client Secret ali Supabase secret/service_role ključa v aplikacijo. [Natančna nastavitev ponudnikov in preizkus](../dokumentacija/prijava-supabase.md).
+
+Po uspešni preverjeni prijavi se odpre 3D zemljevid. Dovoli lokacijo naprave; ob zavrnitvi ostane predogled Ljubljane brez izmišljene pike. Položaj se med uporabo posodablja pri premiku vsaj 5 m. Premikanje kamere ustavi sledenje; lokacijski gumb ga ponovno vključi. V ozadju se naročnina prekine. Gumbi podpirajo povečavo, poravnavo severa in 2D/3D. Profil odpre odjavo in e-pošto računa.
+
+Izbira Glass Purple, Sunset, Vice City, Monochrome, Ocean ali Rožnata prebarva vmesnik in svet; karakter ter lokacijska pika sledita izrazitemu `signal` izbrane teme. Tema ostane shranjena po odjavi. Za pripombe uporabi [zajem in označevanje](../dokumentacija/lokalno-preizkusanje.md).
 
 ## Preverjanje
 
@@ -32,7 +38,7 @@ flutter test
 flutter build apk --debug
 ```
 
-Dvaindvajset testov preverja tok profilov, barvo pike, obnovo seje, validacijo, zavrnjeno lokacijo, manjši zaslon, začetni okvir z velikostjo 0, shranjevanje teme, prebarvanje brez izgube vnosa, prebarvanje signala ob menjavi teme, globalni vir sloga, 3D plasti, preklop kamere in posodabljanje lokacije. Widget testi uporabljajo vbrizgano lokacijo ter ne ustvarjajo nativnega prikaza ali mrežnih zahtev. Gradnja APK-ja in pregled v emulatorju ločeno preverita dejanski nativni izris.
+Testi preverjajo strežniško prijavno mejo, zavrnjeno geslo, obvezno potrditev, obnovitev gesla, povratne povezave PKCE, varno shrambo, obnovo seje, odsotnost lokalnega obvoda ter obstoječe teme, zemljevid in lokacijo. SDK testi prestrežejo HTTP; widget testi ne ustvarjajo nativnega zemljevida ali resničnih uporabnikov. Gradnja APK-ja ne potrdi uspešne prijave z Googlom ali dostave e-pošte; to preverimo na napravi.
 
 ## Videz in viri
 
@@ -53,4 +59,4 @@ Dvaindvajset testov preverja tok profilov, barvo pike, obnovo seje, validacijo, 
 
 `building_units.dart` združi dele pod skupnim obrisom stavbe; sosednjih hiš ne združuje samo zaradi dotika. Izračun geometrije teče v ločenem izolatu. Skupni ključ barve se po nalaganju ploščic prenese v MapLibre feature state. Če vir ne vsebuje skupnega obrisa, deli ohranijo lastno identiteto. Testi vključujejo notranje dvorišče, stik sosedov, podvojitve ploščic in ohranitev identitete.
 
-Streha in fasada sta del istega izrisa z enim materialom in nativno osvetlitvijo. Ločeni strešni pokrovi in plasti po višini so odstranjeni, ker prejšnji višinski zamiki niso odpravili trikotnikov. Nova izvedba še potrebuje Tilnov pregled: [UI-005](../vault/UI-005-enoten-izris-in-signal.md), [palete](../vault/palete/README.md). Stari profilni podatek `tone` se še bere zaradi združljivosti, vendar ne določa več vidne barve.
+Streha in fasada sta del istega izrisa z enim materialom in nativno osvetlitvijo. Ločeni strešni pokrovi in plasti po višini so odstranjeni, ker prejšnji višinski zamiki niso odpravili trikotnikov. Nova izvedba še potrebuje Tilnov pregled: [UI-005](../vault/UI-005-enoten-izris-in-signal.md), [palete](../vault/palete/README.md). Stari lokalni podatki `profiles`/`tone` ostanejo neaktivni in ne določajo prikaza ali prijave.

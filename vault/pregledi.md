@@ -26,3 +26,7 @@ Nove preglede dodajava z zaporednimi ID-ji `UI-001`, `UI-002` itd. Posamezen zap
 ## UI-005 — enoten izris in signal teme
 
 [Pregled](UI-005-enoten-izris-in-signal.md): prejšnji popravek streh ni potrjen. Nov enoten izris ter barva karakterja/pike po temi čakata na Tilnov preizkus.
+
+## UI-006 — prijava Supabase in Google
+
+[Pregled](UI-006-prava-prijava.md): nova strežniška prijava, obnova in Google PKCE. Google tok je Tilen potrdil v živo; registracija/pošta in obnovitev gesla ter končen izgled še čakajo na pregled.

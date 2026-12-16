@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+auth.local.json
 .local-review/
 .venv/
 venv/

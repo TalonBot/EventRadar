@@ -60,3 +60,9 @@ Dogovorjeno 16. 12. 2026:
 Nova uporabnikova zahteva nadomesti prejšnje pravilo o ločeni modri/rožnati identiteti. Izbire dveh barv ni več; karakter in večja lokacijska pika uporabljata izrazit `signal` trenutne teme. Obstoječi profili se ohranijo, njihov stari `tone` ne določa prikaza. Monochrome ima svetel nevtralen signal.
 
 Preostali trikotniki na posnetku pomenijo, da UI-004 še ni rešen. Kot nov popravek uporabimo eno neprosojno 3D plast za vse višine in odstranimo samostojne strešne pokrove. To je tehnično utemeljen poskus odprave prekrivanja med plastmi, ne že vizualno potrjen vzrok in rezultat. [UI-005](UI-005-enoten-izris-in-signal.md).
+
+## Prava avtentikacija — UI-006
+
+Uporabnik je izrecno odobril naslednji cilj: dober prijavni zaslon, varna gesla in Google. Supabase je že predviden v zasnovi, uporabnik je med delom ustvaril projekt. Nova veja izhaja iz nezdružene 3D veje. Stara lokalna prijava ne šteje kot račun. Tema je lokalna nastavitev, identiteta pa preverjen Supabase ID. Dogodkov še ne dodajamo. Nastavitve ponudnikov in živ tok niso potrjeni samo z avtomatiziranimi testi. [UI-006](UI-006-prava-prijava.md).
+
+Tilen je v UI-006 potrdil uspešno Google prijavo v emulatorju in odprtje zemljevida. E-poštni tok in obnova gesla ostajata ločen, še nepotrjen preizkus.

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import 'appearance.dart';
 import 'profile_store.dart';
 import 'visuals.dart';
-import 'appearance.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({
@@ -14,8 +15,7 @@ class AuthScreen extends StatefulWidget {
   });
   final bool creating;
   final ProfileStore store;
-  final VoidCallback onSwitch;
-  final VoidCallback onComplete;
+  final VoidCallback onSwitch, onComplete;
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
@@ -23,317 +23,546 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> {
   final _form = GlobalKey<FormState>();
   final _username = TextEditingController();
-  bool _busy = false;
-  String? _error;
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _confirmation = TextEditingController();
+  bool _forgot = false,
+      _obscure = true,
+      _working = false,
+      _confirmationSent = false;
+  String? _error, _message;
+  bool get _recovering => widget.store.recovering;
+  bool get _creating => widget.creating && !_forgot && !_recovering;
+  bool get _disabled =>
+      _working || widget.store.busy || !widget.store.configured;
 
   @override
   void dispose() {
     _username.dispose();
+    _email.dispose();
+    _password.dispose();
+    _confirmation.dispose();
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    if (_busy || !_form.currentState!.validate()) return;
+  Future<void> _execute(
+    Future<AuthResult> Function() action, {
+    bool savePassword = false,
+  }) async {
+    if (_disabled) return;
     FocusScope.of(context).unfocus();
     setState(() {
-      _busy = true;
+      _working = true;
       _error = null;
+      _message = null;
     });
-    String? error;
-    try {
-      error = widget.creating
-          ? await widget.store.create(_username.text)
-          : await widget.store.signIn(_username.text);
-    } on Object {
-      error = 'Nekaj je šlo narobe. Poskusi znova.';
+    final result = await action();
+    if (result.succeeded && savePassword) {
+      TextInput.finishAutofillContext(shouldSave: true);
     }
     if (!mounted) return;
-    if (error == null) {
-      widget.onComplete();
-      return;
+    if (result.succeeded) {
+      _password.clear();
+      _confirmation.clear();
     }
     setState(() {
-      _error = error;
-      _busy = false;
+      _working = false;
+      _error = result.error;
+      _message = result.message;
     });
   }
 
+  Future<void> _submit() async {
+    if (_disabled || !_form.currentState!.validate()) return;
+    final creating = _creating;
+    await _execute(() {
+      if (_forgot) return widget.store.sendReset(_email.text);
+      if (_recovering) return widget.store.updatePassword(_password.text);
+      if (creating) {
+        return widget.store.create(_username.text, _email.text, _password.text);
+      }
+      return widget.store.signIn(_email.text, _password.text);
+    }, savePassword: !_forgot);
+    if (mounted && creating && _error == null) {
+      setState(() => _confirmationSent = true);
+    }
+  }
+
+  void _back() {
+    if (_disabled) return;
+    if (_forgot) {
+      setState(() {
+        _forgot = false;
+        _error = null;
+        _message = null;
+      });
+    } else {
+      widget.onSwitch();
+    }
+  }
+
+  Widget _notice(String message, {bool error = false}) => Semantics(
+    liveRegion: true,
+    child: Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color:
+            (error
+                    ? Theme.of(context).colorScheme.error
+                    : context.palette.accent)
+                .withValues(alpha: .08),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: context.palette.line),
+      ),
+      child: Text(
+        message,
+        style: TextStyle(
+          fontSize: 12,
+          height: 1.5,
+          color: error
+              ? Theme.of(context).colorScheme.error
+              : context.palette.accent,
+        ),
+      ),
+    ),
+  );
+
+  Widget _passwordField({bool confirm = false}) => TextFormField(
+    key: Key(confirm ? 'confirm-password' : 'password'),
+    controller: confirm ? _confirmation : _password,
+    obscureText: _obscure,
+    enabled: !_working && !widget.store.busy,
+    autocorrect: false,
+    enableSuggestions: false,
+    autofillHints: [
+      (_creating || _recovering)
+          ? AutofillHints.newPassword
+          : AutofillHints.password,
+    ],
+    keyboardType: TextInputType.visiblePassword,
+    textInputAction: (_creating || _recovering) && !confirm
+        ? TextInputAction.next
+        : TextInputAction.done,
+    onFieldSubmitted: (_) {
+      if (confirm || (!_creating && !_recovering)) _submit();
+    },
+    validator: (value) {
+      if (confirm) {
+        return value == _password.text ? null : 'Gesli se ne ujemata.';
+      }
+      if (_creating || _recovering) return AuthRules.password(value);
+      return value == null || value.isEmpty ? 'Vpiši geslo.' : null;
+    },
+    decoration: InputDecoration(
+      labelText: confirm
+          ? 'Ponovi geslo'
+          : (_recovering ? 'Novo geslo' : 'Geslo'),
+      prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+      suffixIcon: confirm
+          ? null
+          : IconButton(
+              key: const Key('toggle-password'),
+              tooltip: _obscure ? 'Pokaži geslo' : 'Skrij geslo',
+              onPressed: () => setState(() => _obscure = !_obscure),
+              icon: Icon(
+                _obscure
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                size: 20,
+              ),
+            ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
-    final creating = widget.creating;
+    final special = _forgot || _recovering;
+    final title = _recovering
+        ? 'Nov začetek.\nNovo geslo.'
+        : _forgot
+        ? 'Nazaj v\ntvoj svet.'
+        : _creating
+        ? 'Ustvari svoj\nsignal.'
+        : 'Tvoj svet.\nTvoj utrip.';
+    final subtitle = _recovering
+        ? 'Nastavi novo geslo za svoj račun.'
+        : _forgot
+        ? 'Pošljemo ti povezavo za ponastavitev gesla.'
+        : _creating
+        ? 'Tvoje mesto. Tvoja ekipa. Tvoj radar.'
+        : 'Prijavi se in odkrij, kaj se dogaja okoli tebe.';
     return Scaffold(
       body: Atmosphere(
         child: SafeArea(
           child: LayoutBuilder(
-            builder: (context, constraints) =>
-                constraints.maxWidth <= 0 || constraints.maxHeight <= 0
-                ? SizedBox.shrink()
-                : SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.symmetric(horizontal: 26, vertical: 22),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: 460),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: constraints.maxHeight > 44
-                                ? constraints.maxHeight - 44
-                                : 0,
-                          ),
-                          child: Form(
-                            key: _form,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+            builder: (context, constraints) {
+              if (constraints.maxWidth <= 0 || constraints.maxHeight <= 0) {
+                return const SizedBox.shrink();
+              }
+              return SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.fromLTRB(24, 18, 24, 28),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 450),
+                    child: AutofillGroup(
+                      child: Form(
+                        key: _form,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Flexible(
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.centerLeft,
-                                        child: Brand(),
+                                const Expanded(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Brand(),
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                const ThemePickerButton(),
+                              ],
+                            ),
+                            const SizedBox(height: 34),
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(9),
+                                  decoration: BoxDecoration(
+                                    color: context.palette.glow,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: context.palette.line,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    special
+                                        ? Icons.key_rounded
+                                        : Icons.graphic_eq_rounded,
+                                    color: context.palette.accent,
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Eyebrow(
+                                    special
+                                        ? 'TVOJ DOSTOP'
+                                        : 'POVEŽI SE Z MESTOM',
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 18),
+                            Text(
+                              title,
+                              style: const TextStyle(
+                                fontSize: 43,
+                                height: 1.08,
+                                letterSpacing: -1.9,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 13),
+                            Text(
+                              subtitle,
+                              style: TextStyle(
+                                color: context.palette.muted,
+                                fontSize: 14,
+                                height: 1.5,
+                              ),
+                            ),
+                            const SizedBox(height: 26),
+                            if (!widget.store.configured)
+                              _notice(
+                                widget.store.setupMessage ?? 'Prijava še ni povezana. Ko bo povezava pripravljena, se lahko prijaviš tukaj.',
+                              ),
+                            if ((_error ?? widget.store.error)
+                                case final String error)
+                              _notice(error, error: true),
+                            if (_message case final String message)
+                              _notice(message),
+                            GlassPanel(
+                              padding: const EdgeInsets.all(20),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (!special) ...[
+                                    OutlinedButton(
+                                      key: const Key('google-signin'),
+                                      onPressed: _disabled
+                                          ? null
+                                          : () => _execute(
+                                              widget.store.signInWithGoogle,
+                                            ),
+                                      style: OutlinedButton.styleFrom(
+                                        backgroundColor: const Color(
+                                          0xFFF2F2F2,
+                                        ),
+                                        foregroundColor: const Color(
+                                          0xFF1F1F1F,
+                                        ),
+                                        disabledForegroundColor: const Color(
+                                          0xFF666666,
+                                        ),
+                                        minimumSize: const Size(
+                                          double.infinity,
+                                          52,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            15,
+                                          ),
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        'Nadaljuj z Googlom',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                     ),
-                                    SizedBox(width: 12),
-                                    ThemePickerButton(),
-                                    if (creating)
-                                      IconButton(
-                                        onPressed: _busy
-                                            ? null
-                                            : widget.onSwitch,
-                                        tooltip: 'Nazaj na prijavo',
-                                        icon: Icon(
-                                          Icons.close_rounded,
-                                          color: context.palette.muted,
-                                        ),
-                                      )
-                                    else
-                                      Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
+                                    const SizedBox(height: 22),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Divider(
                                             color: context.palette.line,
                                           ),
-                                          borderRadius: BorderRadius.circular(
-                                            20,
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                          ),
+                                          child: Text(
+                                            'ALI Z E-POŠTO',
+                                            style: TextStyle(
+                                              color: context.palette.muted,
+                                              fontSize: 9,
+                                              letterSpacing: 1.5,
+                                            ),
                                           ),
                                         ),
-                                        child: Text(
-                                          'BETA',
-                                          style: TextStyle(
-                                            color: context.palette.muted,
-                                            fontSize: 9,
-                                            letterSpacing: 1.6,
+                                        Expanded(
+                                          child: Divider(
+                                            color: context.palette.line,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 22),
+                                  ],
+                                  if (_creating) ...[
+                                    TextFormField(
+                                      key: const Key('username'),
+                                      controller: _username,
+                                      enabled: !_working,
+                                      autocorrect: false,
+                                      enableSuggestions: false,
+                                      textInputAction: TextInputAction.next,
+                                      autofillHints: const [
+                                        AutofillHints.nickname,
+                                      ],
+                                      validator: AuthRules.username,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Uporabniško ime',
+                                        prefixIcon: Icon(
+                                          Icons.alternate_email_rounded,
+                                          size: 20,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 16),
+                                  ],
+                                  if (!_recovering) ...[
+                                    TextFormField(
+                                      key: const Key('email'),
+                                      controller: _email,
+                                      enabled: !_working,
+                                      keyboardType: TextInputType.emailAddress,
+                                      autocorrect: false,
+                                      enableSuggestions: false,
+                                      textInputAction: _forgot
+                                          ? TextInputAction.done
+                                          : TextInputAction.next,
+                                      autofillHints: const [
+                                        AutofillHints.email,
+                                        AutofillHints.username,
+                                      ],
+                                      validator: AuthRules.email,
+                                      onFieldSubmitted: (_) {
+                                        if (_forgot) _submit();
+                                      },
+                                      decoration: const InputDecoration(
+                                        labelText: 'E-pošta',
+                                        hintText: 'ti@primer.si',
+                                        prefixIcon: Icon(
+                                          Icons.mail_outline_rounded,
+                                          size: 20,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 16),
+                                  ],
+                                  if (!_forgot) ...[
+                                    _passwordField(),
+                                    if (_creating || _recovering) ...[
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        'Vsaj 15 znakov. Uporabi dolgo, edinstveno geslo ali upravitelja gesel.',
+                                        style: TextStyle(
+                                          color: context.palette.muted,
+                                          fontSize: 11,
+                                          height: 1.5,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      _passwordField(confirm: true),
+                                    ] else
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: TextButton(
+                                          key: const Key('forgot-password'),
+                                          onPressed: _disabled
+                                              ? null
+                                              : () => setState(() {
+                                                  _forgot = true;
+                                                  _error = null;
+                                                  _message = null;
+                                                  _password.clear();
+                                                }),
+                                          child: const Text(
+                                            'Pozabljeno geslo?',
+                                            style: TextStyle(fontSize: 12),
                                           ),
                                         ),
                                       ),
                                   ],
-                                ),
-                                if (!creating) ...[
-                                  SizedBox(height: 22),
-                                  RadarHero(),
-                                  SizedBox(height: 13),
-                                  Eyebrow('MESTO IMA SVOJ RITEM'),
-                                  SizedBox(height: 13),
-                                  Text(
-                                    'Tvoj svet.\nTvoj utrip.',
-                                    style: TextStyle(
-                                      fontSize: 46,
-                                      height: 1.08,
-                                      letterSpacing: -2.4,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                  const SizedBox(height: 22),
+                                  NeonButton(
+                                    key: const Key('submit'),
+                                    label: _recovering
+                                        ? 'Shrani novo geslo'
+                                        : _forgot
+                                        ? 'Pošlji povezavo'
+                                        : _creating
+                                        ? 'Ustvari račun'
+                                        : 'Prijavi se',
+                                    busy: _working || widget.store.busy,
+                                    onPressed: _disabled ? null : _submit,
                                   ),
-                                  SizedBox(height: 13),
-                                  Text(
-                                    'Prijavi se in ujemi signal okoli sebe.',
-                                    style: TextStyle(
-                                      color: context.palette.muted,
-                                      fontSize: 14,
+                                  if (_confirmationSent)
+                                    TextButton(
+                                      key: const Key('resend-confirmation'),
+                                      onPressed: _disabled
+                                          ? null
+                                          : () => _execute(
+                                              () => widget.store
+                                                  .resendConfirmation(
+                                                    _email.text,
+                                                  ),
+                                            ),
+                                      child: const Text(
+                                        'Ponovno pošlji potrditev',
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(height: 29),
-                                ] else ...[
-                                  SizedBox(height: 44),
-                                  Eyebrow('NASTAVI SVOJO FREKVENCO'),
-                                  SizedBox(height: 15),
-                                  Text(
-                                    'Ustvari svoj\nsignal.',
-                                    style: TextStyle(
-                                      fontSize: 44,
-                                      height: 1.08,
-                                      letterSpacing: -2.2,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  SizedBox(height: 14),
-                                  Text(
-                                    'Eno ime. Tvoja barva. Tvoj radar.',
-                                    style: TextStyle(
-                                      color: context.palette.muted,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  SizedBox(height: 32),
                                 ],
-                                Text(
-                                  'Uporabniško ime',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                SizedBox(height: 9),
-                                TextFormField(
-                                  key: Key('username'),
-                                  controller: _username,
-                                  enabled: !_busy,
-                                  autocorrect: false,
-                                  enableSuggestions: false,
-                                  textInputAction: creating
-                                      ? TextInputAction.done
-                                      : TextInputAction.go,
-                                  onFieldSubmitted: (_) => _submit(),
-                                  validator: ProfileStore.validateUsername,
-                                  decoration: InputDecoration(
-                                    hintText: creating
-                                        ? 'Tvoje ime na radarju'
-                                        : 'Vpiši svoje ime',
-                                    prefixIcon: Icon(
-                                      Icons.alternate_email_rounded,
-                                      size: 20,
-                                      color: context.palette.muted,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            if (_creating)
+                              Center(
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Stickman(
+                                      key: Key('theme-avatar'),
+                                      size: 32,
                                     ),
-                                  ),
-                                ),
-                                if (creating) ...[
-                                  SizedBox(height: 10),
-                                  Text(
-                                    '3–20 znakov. Naj bo po tvoje.',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: context.palette.muted,
-                                    ),
-                                  ),
-                                  SizedBox(height: 26),
-                                  Center(
-                                    child: Semantics(
-                                      label: 'Karakter v barvi izbrane teme',
-                                      child: Stickman(key: Key('theme-avatar')),
-                                    ),
-                                  ),
-                                  Center(
-                                    child: Text(
-                                      context.palette.label,
-                                      style: TextStyle(
-                                        color: context.palette.signal,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: 14),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.fiber_manual_record,
-                                        size: 8,
-                                        color: context.palette.muted,
-                                      ),
-                                      SizedBox(width: 7),
-                                      Expanded(
-                                        child: Text(
-                                          'Barva karakterja in pike se prilagaja tvoji temi.',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color: context.palette.muted,
-                                          ),
+                                    const SizedBox(width: 12),
+                                    Flexible(
+                                      child: Text(
+                                        'Tvoj signal v barvi ${context.palette.label}.',
+                                        style: TextStyle(
+                                          color: context.palette.muted,
+                                          fontSize: 11,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                ],
-                                if (_error != null) ...[
-                                  SizedBox(height: 14),
-                                  Semantics(
-                                    liveRegion: true,
-                                    child: Text(
-                                      _error!,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            if (_recovering)
+                              Center(
+                                child: TextButton(
+                                  onPressed: _working
+                                      ? null
+                                      : () async {
+                                          try {
+                                            await widget.store.signOut();
+                                          } on Object {
+                                            if (mounted) {
+                                              setState(
+                                                () => _error = 'Odjava ni uspela. Poskusi znova.',
+                                              );
+                                            }
+                                          }
+                                        },
+                                  child: const Text('Prekliči in se odjavi'),
+                                ),
+                              )
+                            else
+                              Center(
+                                child: Wrap(
+                                  alignment: WrapAlignment.center,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(
+                                      _forgot
+                                          ? 'Se spomniš gesla?'
+                                          : _creating
+                                          ? 'Že imaš račun?'
+                                          : 'Prvič na radarju?',
                                       style: TextStyle(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .error,
+                                        color: context.palette.muted,
                                         fontSize: 12,
                                       ),
                                     ),
-                                  ),
-                                ],
-                                SizedBox(height: 24),
-                                NeonButton(
-                                  key: Key('submit'),
-                                  label: creating
-                                      ? 'Ustvari račun'
-                                      : 'Prijavi se',
-                                  busy: _busy,
-                                  onPressed: _submit,
-                                ),
-                                SizedBox(height: 15),
-                                Center(
-                                  child: Wrap(
-                                    alignment: WrapAlignment.center,
-                                    crossAxisAlignment:
-                                        WrapCrossAlignment.center,
-                                    children: [
-                                      Text(
-                                        creating
-                                            ? 'Že imaš svoj signal?'
-                                            : 'Prvič na radarju?',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: context.palette.muted,
-                                        ),
+                                    TextButton(
+                                      key: const Key('switch-auth'),
+                                      onPressed: _working ? null : _back,
+                                      child: Text(
+                                        _forgot || _creating
+                                            ? 'Prijavi se'
+                                            : 'Ustvari račun',
                                       ),
-                                      TextButton(
-                                        key: Key('switch-auth'),
-                                        onPressed: _busy
-                                            ? null
-                                            : widget.onSwitch,
-                                        child: Text(
-                                          creating
-                                              ? 'Prijavi se'
-                                              : 'Ustvari račun',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(height: 22),
-                                Center(
-                                  child: Text(
-                                    'LOKALNI PROFIL · BREZ GESLA',
-                                    style: TextStyle(
-                                      color: context.palette.muted,
-                                      fontSize: 9,
-                                      letterSpacing: 1.5,
                                     ),
-                                  ),
+                                  ],
                                 ),
-                                SizedBox(height: 10),
-                              ],
+                              ),
+                            const SizedBox(height: 12),
+                            Center(
+                              child: Text(
+                                'Tvoj naslednji dober večer se začne tukaj.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: context.palette.muted,
+                                  fontSize: 10,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     ),
                   ),
+                ),
+              );
+            },
           ),
         ),
       ),
