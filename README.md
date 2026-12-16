@@ -6,7 +6,7 @@ EventRadar razvijava kot mobilno aplikacijo za odkrivanje dogodkov v Sloveniji p
 
 ## Stanje projekta
 
-V `app/` je prvi Flutter prototip za Android: lokalna prijava, ustvarjanje profila z modrim ali rožnatim karakterjem in temen zemljevid z lokacijo naprave. Trenutna faza se osredotoča na izgled in navigacijo; dogodki, strežniška avtentikacija, podatkovna baza in uvoznik še niso implementirani. [Zagon in preizkus](app/README.md). Rok prvotnega mejnika zasnove je bil **20. november 2026 ob 08.00 (Europe/Ljubljana)**.
+V `app/` je Flutter prototip za Android: lokalna prijava, moder ali rožnat karakter, stiliziran 3D zemljevid z lokacijo naprave in štiri shranljive barvne teme. Trenutna faza se osredotoča na izgled in navigacijo; dogodki, strežniška avtentikacija, podatkovna baza in uvoznik še niso implementirani. [Zagon in preizkus](app/README.md). Rok prvotnega mejnika zasnove je bil **20. november 2026 ob 08.00 (Europe/Ljubljana)**.
 
 ## Načrtovane funkcionalnosti
 
@@ -24,7 +24,7 @@ Komentarje in ročni vnos organizatorjev bova obravnavala kot razširitev po osn
 | Mobilna aplikacija | Flutter in Dart |
 | Podatki in prijava | Supabase, PostgreSQL, Supabase Auth in RLS |
 | Uvoz dogodkov | Python |
-| Zemljevid | flutter_map in OpenStreetMap s temnim barvnim filtrom |
+| Zemljevid | MapLibre GL, OpenFreeMap/OpenMapTiles in podatki OpenStreetMap |
 | Organizacija in preverjanje | GitHub Issues, Pull Requests in GitHub Actions |
 
 Tehnologije izhajajo iz že pripravljene zasnove. Odprte odločitve spremljava v [načrtu dela](dokumentacija/nacrt-dela.md).

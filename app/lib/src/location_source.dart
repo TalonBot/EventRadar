@@ -19,10 +19,25 @@ class RadarLocation {
 abstract class LocationSource {
   const LocationSource();
   Future<RadarLocation> locate({bool requestPermission = false});
+  Stream<RadarLocation> watch() => const Stream.empty();
 }
 
 class DeviceLocationSource extends LocationSource {
   const DeviceLocationSource();
+
+  @override
+  Stream<RadarLocation> watch() =>
+      Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          distanceFilter: 5,
+        ),
+      ).map(
+        (position) => RadarLocation(
+          LocationState.ready,
+          LatLng(position.latitude, position.longitude),
+        ),
+      );
 
   @override
   Future<RadarLocation> locate({bool requestPermission = false}) async {

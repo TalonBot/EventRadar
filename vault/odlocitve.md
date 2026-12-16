@@ -27,6 +27,22 @@ Dogovorjeno 16. 12. 2026:
 - Dogodkov, iskanja, poti in filtrov v tem koraku ne dodajava.
 - Vsako novo sliko sproti arhivirava in oceniva med dobre/slabe reference; oceno agenta jasno ločiva od uporabnikove potrditve.
 
+## 3D zemljevid — naslednji cilj
+
+- Uporabnik je izrecno naročil združitev obstoječe osnove v `main` in novo vejo za zemljevid. Osnova je združena do `8ddada6`; nadaljujemo na `codex/eventradar-3d-zemljevid`.
+- [REF-005–008](reference/README.md) opredeljujejo poševni 3D pogled in risankaste soseske, posebej neonsko nočno vzdušje REF-007.
+- Transformacija temelji na globalnem vektorskem viru in skupnem slogu, ne na eni ilustraciji ali vnaprej modeliranem mestu. Prostorska pokritost in natančnost višin sta odvisni od podatkov.
+- Prva osnova: resnični obrisi stavb, izris v višino, stilizirane barve stavb, cest, parkov in vode, premikanje, povečava, vrtenje ter preklop 2D/3D. Lokacijska barva ostane odvisna od karakterja.
+- Nova 3D izvedba še potrebuje Tilnov pregled in ni dovoljena za samodejno združitev.
+
+## Prilagodljive teme in stavbe
+
+- Uporabnik želi več tipov/barv stavb ter možnost spremembe celotne barvne teme aplikacije.
+- Prva izvedba uporablja tri vizualne višinske razrede, šest skupin barv fasad in ločene strehe. Vir ne daje zanesljive namembnosti stavb, zato razredov ne predstavljava kot dejansko stanovanjsko/poslovno rabo.
+- Skupni semantični žetoni določajo barve zaslonov, površin, gumbov in 3D sveta. Za začetek so na voljo Vijolična, Ocean, Rožnata in Sončni zahod.
+- Tema se shrani na napravi in je dostopna tudi pred prijavo. Karakter in lokacijska pika ohranita izbrano modro ali rožnato barvo.
+- Podrobne fasade, oblikovani modeli streh, drevesa in vozila so možne nadaljnje izboljšave, ne del prve osnove.
+
 ## Še odprto
 
 - Natančna tipografija, razmiki in končna podoba izvedenih komponent še potrebujejo uporabniški pregled.

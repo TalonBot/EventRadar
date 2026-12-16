@@ -3,6 +3,7 @@ import 'package:eventradar/src/location_source.dart';
 import 'package:eventradar/src/map_screen.dart';
 import 'package:eventradar/src/profile_store.dart';
 import 'package:eventradar/src/visuals.dart';
+import 'package:eventradar/src/cartoon_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
@@ -100,7 +101,7 @@ void main() {
       expect(find.byType(RadarMapScreen), findsOneWidget);
       expect(store.activeProfile?.tone, tone);
       expect(
-        tester.widget<SignalDot>(find.byType(SignalDot)).color,
+        tester.widget<CartoonMap>(find.byType(CartoonMap)).locationColor,
         RadarColors.tone(tone),
       );
       expect(find.text('Ti si tukaj'), findsOneWidget);
@@ -133,9 +134,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Tvoj radar.'), findsOneWidget);
+      expect(find.text('Tvoj svet.'), findsOneWidget);
       expect(find.text('Predogled · Ljubljana'), findsOneWidget);
-      expect(find.byType(SignalDot), findsNothing);
+      expect(
+        tester.widget<CartoonMap>(find.byType(CartoonMap)).location,
+        isNull,
+      );
       expect(find.text('Dovoli lokacijo'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },

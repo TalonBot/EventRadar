@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'profile_store.dart';
 import 'visuals.dart';
+import 'appearance.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({
@@ -67,17 +68,14 @@ class _AuthScreenState extends State<AuthScreen> {
           child: LayoutBuilder(
             builder: (context, constraints) =>
                 constraints.maxWidth <= 0 || constraints.maxHeight <= 0
-                ? const SizedBox.shrink()
+                ? SizedBox.shrink()
                 : SingleChildScrollView(
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 26,
-                      vertical: 22,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 26, vertical: 22),
                     child: Center(
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 460),
+                        constraints: BoxConstraints(maxWidth: 460),
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
                             minHeight: constraints.maxHeight > 44
@@ -93,43 +91,44 @@ class _AuthScreenState extends State<AuthScreen> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Flexible(
+                                    Flexible(
                                       child: FittedBox(
                                         fit: BoxFit.scaleDown,
                                         alignment: Alignment.centerLeft,
                                         child: Brand(),
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
+                                    SizedBox(width: 12),
+                                    ThemePickerButton(),
                                     if (creating)
                                       IconButton(
                                         onPressed: _busy
                                             ? null
                                             : widget.onSwitch,
                                         tooltip: 'Nazaj na prijavo',
-                                        icon: const Icon(
+                                        icon: Icon(
                                           Icons.close_rounded,
-                                          color: RadarColors.muted,
+                                          color: context.palette.muted,
                                         ),
                                       )
                                     else
                                       Container(
-                                        padding: const EdgeInsets.symmetric(
+                                        padding: EdgeInsets.symmetric(
                                           horizontal: 10,
                                           vertical: 6,
                                         ),
                                         decoration: BoxDecoration(
                                           border: Border.all(
-                                            color: RadarColors.line,
+                                            color: context.palette.line,
                                           ),
                                           borderRadius: BorderRadius.circular(
                                             20,
                                           ),
                                         ),
-                                        child: const Text(
+                                        child: Text(
                                           'BETA',
                                           style: TextStyle(
-                                            color: RadarColors.muted,
+                                            color: context.palette.muted,
                                             fontSize: 9,
                                             letterSpacing: 1.6,
                                           ),
@@ -138,12 +137,12 @@ class _AuthScreenState extends State<AuthScreen> {
                                   ],
                                 ),
                                 if (!creating) ...[
-                                  const SizedBox(height: 22),
-                                  const RadarHero(),
-                                  const SizedBox(height: 13),
-                                  const Eyebrow('MESTO IMA SVOJ RITEM'),
-                                  const SizedBox(height: 13),
-                                  const Text(
+                                  SizedBox(height: 22),
+                                  RadarHero(),
+                                  SizedBox(height: 13),
+                                  Eyebrow('MESTO IMA SVOJ RITEM'),
+                                  SizedBox(height: 13),
+                                  Text(
                                     'Tvoj svet.\nTvoj utrip.',
                                     style: TextStyle(
                                       fontSize: 46,
@@ -152,20 +151,20 @@ class _AuthScreenState extends State<AuthScreen> {
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                  const SizedBox(height: 13),
-                                  const Text(
+                                  SizedBox(height: 13),
+                                  Text(
                                     'Prijavi se in ujemi signal okoli sebe.',
                                     style: TextStyle(
-                                      color: RadarColors.muted,
+                                      color: context.palette.muted,
                                       fontSize: 14,
                                     ),
                                   ),
-                                  const SizedBox(height: 29),
+                                  SizedBox(height: 29),
                                 ] else ...[
-                                  const SizedBox(height: 44),
-                                  const Eyebrow('NASTAVI SVOJO FREKVENCO'),
-                                  const SizedBox(height: 15),
-                                  const Text(
+                                  SizedBox(height: 44),
+                                  Eyebrow('NASTAVI SVOJO FREKVENCO'),
+                                  SizedBox(height: 15),
+                                  Text(
                                     'Izberi svoj\nsignal.',
                                     style: TextStyle(
                                       fontSize: 44,
@@ -174,26 +173,26 @@ class _AuthScreenState extends State<AuthScreen> {
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                  const SizedBox(height: 14),
-                                  const Text(
+                                  SizedBox(height: 14),
+                                  Text(
                                     'Eno ime. Tvoja barva. Tvoj radar.',
                                     style: TextStyle(
-                                      color: RadarColors.muted,
+                                      color: context.palette.muted,
                                       fontSize: 14,
                                     ),
                                   ),
-                                  const SizedBox(height: 32),
+                                  SizedBox(height: 32),
                                 ],
-                                const Text(
+                                Text(
                                   'Uporabniško ime',
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
-                                const SizedBox(height: 9),
+                                SizedBox(height: 9),
                                 TextFormField(
-                                  key: const Key('username'),
+                                  key: Key('username'),
                                   controller: _username,
                                   enabled: !_busy,
                                   autocorrect: false,
@@ -207,29 +206,29 @@ class _AuthScreenState extends State<AuthScreen> {
                                     hintText: creating
                                         ? 'Tvoje ime na radarju'
                                         : 'Vpiši svoje ime',
-                                    prefixIcon: const Icon(
+                                    prefixIcon: Icon(
                                       Icons.alternate_email_rounded,
                                       size: 20,
-                                      color: RadarColors.muted,
+                                      color: context.palette.muted,
                                     ),
                                   ),
                                 ),
                                 if (creating) ...[
-                                  const SizedBox(height: 10),
-                                  const Text(
+                                  SizedBox(height: 10),
+                                  Text(
                                     '3–20 znakov. Naj bo po tvoje.',
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: RadarColors.muted,
+                                      color: context.palette.muted,
                                     ),
                                   ),
-                                  const SizedBox(height: 26),
+                                  SizedBox(height: 26),
                                   Wrap(
                                     alignment: WrapAlignment.spaceBetween,
                                     spacing: 16,
                                     runSpacing: 8,
                                     children: [
-                                      const Text(
+                                      Text(
                                         'Izberi karakter',
                                         style: TextStyle(
                                           fontSize: 13,
@@ -248,12 +247,12 @@ class _AuthScreenState extends State<AuthScreen> {
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 12),
+                                  SizedBox(height: 12),
                                   Row(
                                     children: [
                                       for (final tone in AvatarTone.values) ...[
                                         if (tone == AvatarTone.pink)
-                                          const SizedBox(width: 14),
+                                          SizedBox(width: 14),
                                         Expanded(
                                           child: AvatarChoice(
                                             key: Key('avatar-${tone.name}'),
@@ -269,13 +268,13 @@ class _AuthScreenState extends State<AuthScreen> {
                                       ],
                                     ],
                                   ),
-                                  const SizedBox(height: 14),
-                                  const Row(
+                                  SizedBox(height: 14),
+                                  Row(
                                     children: [
                                       Icon(
                                         Icons.fiber_manual_record,
                                         size: 8,
-                                        color: RadarColors.muted,
+                                        color: context.palette.muted,
                                       ),
                                       SizedBox(width: 7),
                                       Expanded(
@@ -283,7 +282,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                           'Tvoja barva te spremlja tudi na zemljevidu.',
                                           style: TextStyle(
                                             fontSize: 11,
-                                            color: RadarColors.muted,
+                                            color: context.palette.muted,
                                           ),
                                         ),
                                       ),
@@ -291,7 +290,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                   ),
                                 ],
                                 if (_error != null) ...[
-                                  const SizedBox(height: 14),
+                                  SizedBox(height: 14),
                                   Semantics(
                                     liveRegion: true,
                                     child: Text(
@@ -305,16 +304,16 @@ class _AuthScreenState extends State<AuthScreen> {
                                     ),
                                   ),
                                 ],
-                                const SizedBox(height: 24),
+                                SizedBox(height: 24),
                                 NeonButton(
-                                  key: const Key('submit'),
+                                  key: Key('submit'),
                                   label: creating
                                       ? 'Ustvari račun'
                                       : 'Prijavi se',
                                   busy: _busy,
                                   onPressed: _submit,
                                 ),
-                                const SizedBox(height: 15),
+                                SizedBox(height: 15),
                                 Center(
                                   child: Wrap(
                                     alignment: WrapAlignment.center,
@@ -325,13 +324,13 @@ class _AuthScreenState extends State<AuthScreen> {
                                         creating
                                             ? 'Že imaš svoj signal?'
                                             : 'Prvič na radarju?',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
-                                          color: RadarColors.muted,
+                                          color: context.palette.muted,
                                         ),
                                       ),
                                       TextButton(
-                                        key: const Key('switch-auth'),
+                                        key: Key('switch-auth'),
                                         onPressed: _busy
                                             ? null
                                             : widget.onSwitch,
@@ -339,7 +338,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                           creating
                                               ? 'Prijavi se'
                                               : 'Ustvari račun',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -348,18 +347,18 @@ class _AuthScreenState extends State<AuthScreen> {
                                     ],
                                   ),
                                 ),
-                                const SizedBox(height: 22),
-                                const Center(
+                                SizedBox(height: 22),
+                                Center(
                                   child: Text(
                                     'LOKALNI PROFIL · BREZ GESLA',
                                     style: TextStyle(
-                                      color: RadarColors.muted,
+                                      color: context.palette.muted,
                                       fontSize: 9,
                                       letterSpacing: 1.5,
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 10),
+                                SizedBox(height: 10),
                               ],
                             ),
                           ),

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'profile_store.dart';
+import 'appearance.dart';
 
 abstract final class RadarColors {
   static const background = Color(0xFF080A14);
@@ -15,54 +16,17 @@ abstract final class RadarColors {
   static Color tone(AvatarTone tone) => tone == AvatarTone.blue ? blue : pink;
 }
 
-final radarTheme = ThemeData(
-  brightness: Brightness.dark,
-  useMaterial3: true,
-  fontFamily: 'SpaceGrotesk',
-  scaffoldBackgroundColor: RadarColors.background,
-  colorScheme: const ColorScheme.dark(
-    primary: RadarColors.purple,
-    secondary: RadarColors.blue,
-    surface: RadarColors.surface,
-    onSurface: Color(0xFFF4F2FF),
-    error: Color(0xFFFF93AD),
-  ),
-  textTheme: const TextTheme(
-    bodyMedium: TextStyle(fontSize: 14, height: 1.5),
-    bodyLarge: TextStyle(fontSize: 16, height: 1.5),
-  ),
-  inputDecorationTheme: InputDecorationTheme(
-    filled: true,
-    fillColor: const Color(0xFF111322),
-    hintStyle: const TextStyle(color: Color(0xFF77798F)),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: RadarColors.line),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: RadarColors.line),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: RadarColors.purple, width: 1.5),
-    ),
-    errorMaxLines: 3,
-  ),
-);
-
 class Atmosphere extends StatelessWidget {
   const Atmosphere({super.key, required this.child});
   final Widget child;
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: RadarColors.background,
+    decoration: BoxDecoration(
+      color: context.palette.background,
       gradient: RadialGradient(
         center: Alignment(0.65, -0.65),
         radius: 1.15,
-        colors: [Color(0xFF201335), RadarColors.background],
+        colors: [context.palette.glow, context.palette.background],
         stops: [0, .8],
       ),
     ),
@@ -82,31 +46,33 @@ class Brand extends StatelessWidget {
         height: compact ? 36 : 40,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(13),
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF35214F), Color(0xFF161A31)],
+            colors: [context.palette.raised, context.palette.surface],
           ),
-          border: Border.all(color: RadarColors.purple.withValues(alpha: .45)),
+          border: Border.all(
+            color: context.palette.accent.withValues(alpha: .45),
+          ),
         ),
-        child: const Icon(
+        child: Icon(
           Icons.radar_rounded,
-          color: RadarColors.purple,
+          color: context.palette.accent,
           size: 25,
         ),
       ),
-      const SizedBox(width: 11),
+      SizedBox(width: 11),
       Text.rich(
         TextSpan(
           children: [
-            const TextSpan(
+            TextSpan(
               text: 'event',
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             TextSpan(
               text: 'radar',
               style: TextStyle(
-                color: RadarColors.purple,
+                color: context.palette.accent,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -123,27 +89,32 @@ class GlassPanel extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(20),
-    this.accent = RadarColors.purple,
+    this.accent,
   });
   final Widget child;
   final EdgeInsetsGeometry padding;
-  final Color accent;
+  final Color? accent;
   @override
   Widget build(BuildContext context) => Container(
     padding: padding,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(26),
-      gradient: const LinearGradient(
+      gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xF2202035), Color(0xF0101322)],
+        colors: [
+          context.palette.raised.withValues(alpha: .96),
+          context.palette.surface.withValues(alpha: .96),
+        ],
       ),
-      border: Border.all(color: accent.withValues(alpha: .22)),
+      border: Border.all(
+        color: (accent ?? context.palette.accent).withValues(alpha: .22),
+      ),
       boxShadow: [
         BoxShadow(
           color: Colors.black.withValues(alpha: .3),
           blurRadius: 28,
-          offset: const Offset(0, 10),
+          offset: Offset(0, 10),
         ),
       ],
     ),
@@ -157,13 +128,13 @@ class NeonButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.busy = false,
-    this.color = RadarColors.purple,
+    this.color,
     this.icon = Icons.arrow_forward_rounded,
   });
   final String label;
   final VoidCallback? onPressed;
   final bool busy;
-  final Color color;
+  final Color? color;
   final IconData icon;
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -171,27 +142,29 @@ class NeonButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       boxShadow: [
         BoxShadow(
-          color: color.withValues(alpha: .24),
+          color: (color ?? context.palette.accent).withValues(alpha: .24),
           blurRadius: 24,
-          offset: const Offset(0, 5),
+          offset: Offset(0, 5),
         ),
       ],
     ),
     child: FilledButton(
       onPressed: busy ? null : onPressed,
       style: FilledButton.styleFrom(
-        backgroundColor: color,
-        foregroundColor: const Color(0xFF140D25),
-        disabledBackgroundColor: color.withValues(alpha: .5),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        backgroundColor: color ?? context.palette.accent,
+        foregroundColor: Color(0xFF140D25),
+        disabledBackgroundColor: (color ?? context.palette.accent).withValues(
+          alpha: .5,
+        ),
+        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        minimumSize: const Size(double.infinity, 58),
+        minimumSize: Size(double.infinity, 58),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (busy)
-            const SizedBox(
+            SizedBox(
               width: 18,
               height: 18,
               child: CircularProgressIndicator(strokeWidth: 2),
@@ -200,13 +173,10 @@ class NeonButton extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ),
-          if (!busy) ...[const SizedBox(width: 12), Icon(icon, size: 21)],
+          if (!busy) ...[SizedBox(width: 12), Icon(icon, size: 21)],
         ],
       ),
     ),
@@ -214,9 +184,9 @@ class NeonButton extends StatelessWidget {
 }
 
 class Eyebrow extends StatelessWidget {
-  const Eyebrow(this.text, {super.key, this.color = RadarColors.purple});
+  const Eyebrow(this.text, {super.key, this.color});
   final String text;
-  final Color color;
+  final Color? color;
   @override
   Widget build(BuildContext context) => Text(
     text,
@@ -224,7 +194,7 @@ class Eyebrow extends StatelessWidget {
       fontSize: 10,
       fontWeight: FontWeight.w700,
       letterSpacing: 2.6,
-      color: color,
+      color: color ?? context.palette.accent,
     ),
   );
 }
@@ -238,38 +208,42 @@ class RadarHero extends StatelessWidget {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        const Positioned.fill(child: CustomPaint(painter: _RadarPainter())),
+        Positioned.fill(
+          child: CustomPaint(painter: _RadarPainter(context.palette.accent)),
+        ),
         Container(
           width: 91,
           height: 91,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFB788FF), Color(0xFF7948D6)],
+              colors: [
+                Color.lerp(context.palette.accent, Colors.white, .12)!,
+                Color.lerp(context.palette.accent, Colors.black, .25)!,
+              ],
             ),
-            border: Border.all(color: const Color(0xFFE2C9FF), width: 1),
+            border: Border.all(
+              color: Color.lerp(context.palette.accent, Colors.white, .6)!,
+              width: 1,
+            ),
             boxShadow: [
               BoxShadow(
-                color: RadarColors.purple.withValues(alpha: .45),
+                color: context.palette.accent.withValues(alpha: .45),
                 blurRadius: 46,
                 spreadRadius: 3,
               ),
             ],
           ),
-          child: const Icon(
-            Icons.graphic_eq_rounded,
-            size: 45,
-            color: Colors.white,
-          ),
+          child: Icon(Icons.graphic_eq_rounded, size: 45, color: Colors.white),
         ),
-        const Positioned(
+        Positioned(
           top: 28,
           right: 51,
           child: _OrbitBadge(Icons.music_note_rounded, RadarColors.pink),
         ),
-        const Positioned(
+        Positioned(
           left: 42,
           bottom: 36,
           child: _OrbitBadge(Icons.near_me_rounded, RadarColors.blue),
@@ -280,8 +254,8 @@ class RadarHero extends StatelessWidget {
           child: Container(
             width: 5,
             height: 5,
-            decoration: const BoxDecoration(
-              color: RadarColors.purple,
+            decoration: BoxDecoration(
+              color: context.palette.accent,
               shape: BoxShape.circle,
             ),
           ),
@@ -300,7 +274,7 @@ class _OrbitBadge extends StatelessWidget {
     width: 38,
     height: 38,
     decoration: BoxDecoration(
-      color: const Color(0xFF181A2E),
+      color: Color(0xFF181A2E),
       borderRadius: BorderRadius.circular(13),
       border: Border.all(color: color.withValues(alpha: .35)),
     ),
@@ -309,7 +283,8 @@ class _OrbitBadge extends StatelessWidget {
 }
 
 class _RadarPainter extends CustomPainter {
-  const _RadarPainter();
+  _RadarPainter(this.color);
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
@@ -322,7 +297,7 @@ class _RadarPainter extends CustomPainter {
       canvas.drawOval(
         oval,
         Paint()
-          ..color = RadarColors.purple.withValues(alpha: .16)
+          ..color = color.withValues(alpha: .16)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1,
       );
@@ -332,14 +307,14 @@ class _RadarPainter extends CustomPainter {
         .55,
         false,
         Paint()
-          ..color = RadarColors.purple.withValues(alpha: .55)
+          ..color = color.withValues(alpha: .55)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
           ..strokeCap = StrokeCap.round,
       );
     }
     final line = Paint()
-      ..color = RadarColors.purple.withValues(alpha: .08)
+      ..color = color.withValues(alpha: .08)
       ..strokeWidth = 1;
     canvas.drawLine(
       Offset(20, center.dy),
@@ -354,7 +329,8 @@ class _RadarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _RadarPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _RadarPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class Stickman extends StatelessWidget {
@@ -369,14 +345,14 @@ class Stickman extends StatelessWidget {
 }
 
 class _StickmanPainter extends CustomPainter {
-  const _StickmanPainter(this.color);
+  _StickmanPainter(this.color);
   final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 72, size.height / 100);
     void figure(Paint paint) {
-      canvas.drawCircle(const Offset(36, 16), 10, paint);
+      canvas.drawCircle(Offset(36, 16), 10, paint);
       final body = Path()
         ..moveTo(36, 31)
         ..lineTo(36, 63)
@@ -397,7 +373,7 @@ class _StickmanPainter extends CustomPainter {
         ..strokeWidth = 8
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 8),
     );
     figure(
       Paint()
@@ -439,13 +415,13 @@ class AvatarChoice extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(22),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.all(16),
+            duration: Duration(milliseconds: 180),
+            padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
               color: color.withValues(alpha: selected ? .09 : .025),
               border: Border.all(
-                color: selected ? color : RadarColors.line,
+                color: selected ? color : context.palette.line,
                 width: selected ? 1.5 : 1,
               ),
               boxShadow: selected
@@ -465,16 +441,16 @@ class AvatarChoice extends StatelessWidget {
                     selected
                         ? Icons.check_circle_rounded
                         : Icons.circle_outlined,
-                    color: selected ? color : RadarColors.line,
+                    color: selected ? color : context.palette.line,
                     size: 19,
                   ),
                 ),
                 Stickman(tone: tone),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 Text(
                   name,
                   style: TextStyle(
-                    color: selected ? color : RadarColors.muted,
+                    color: selected ? color : context.palette.muted,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -502,16 +478,16 @@ class RoundControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      color: const Color(0xF2181B2B),
+      color: context.palette.surface.withValues(alpha: .97),
       borderRadius: BorderRadius.circular(17),
-      border: Border.all(color: RadarColors.line),
-      boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 15)],
+      border: Border.all(color: context.palette.line),
+      boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 15)],
     ),
     child: IconButton(
       tooltip: label,
       onPressed: onPressed,
       icon: Icon(icon, color: color, size: 23),
-      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+      constraints: BoxConstraints(minWidth: 48, minHeight: 48),
     ),
   );
 }

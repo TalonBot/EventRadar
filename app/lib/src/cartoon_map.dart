@@ -1,0 +1,366 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:latlong2/latlong.dart' as geo;
+import 'package:maplibre_gl/maplibre_gl.dart' as ml;
+
+import 'appearance.dart';
+import 'cartoon_style.dart';
+import 'visuals.dart';
+
+const cartoonPreviewCenter = geo.LatLng(46.0514, 14.5060);
+
+class CartoonMapController extends ChangeNotifier {
+  ml.MapLibreMapController? _native;
+  ml.CameraPosition? _lastCamera;
+  geo.LatLng? _requestedCenter;
+  bool _is3D = true;
+  bool _disposed = false;
+  bool get is3D => _is3D;
+  ml.CameraPosition get camera =>
+      _native?.cameraPosition ??
+      _lastCamera ??
+      ml.CameraPosition(
+        target: ml.LatLng(
+          _requestedCenter?.latitude ?? cartoonPreviewCenter.latitude,
+          _requestedCenter?.longitude ?? cartoonPreviewCenter.longitude,
+        ),
+        zoom: 16.7,
+        tilt: _is3D ? 55 : 0,
+        bearing: -25,
+      );
+
+  void attach(ml.MapLibreMapController controller) {
+    _native = controller;
+  }
+
+  void detach(ml.MapLibreMapController? controller) {
+    if (_native == controller) {
+      _lastCamera = _native?.cameraPosition ?? _lastCamera;
+      _native = null;
+    }
+  }
+
+  Future<void> _animate(ml.CameraPosition position) async {
+    _lastCamera = position;
+    if (_disposed || _native == null) return;
+    try {
+      await _native!.animateCamera(
+        ml.CameraUpdate.newCameraPosition(position),
+        duration: const Duration(milliseconds: 650),
+      );
+    } on PlatformException {
+      /* The platform view may have just been replaced. */
+    }
+  }
+
+  Future<void> centerOn(geo.LatLng point) {
+    _requestedCenter = point;
+    final old = camera;
+    return _animate(
+      ml.CameraPosition(
+        target: ml.LatLng(point.latitude, point.longitude),
+        zoom: old.zoom < 16.7 ? 16.7 : old.zoom,
+        tilt: _is3D ? 55 : 0,
+        bearing: old.bearing,
+      ),
+    );
+  }
+
+  Future<void> zoom(double delta) {
+    final old = camera;
+    return _animate(
+      ml.CameraPosition(
+        target: old.target,
+        zoom: (old.zoom + delta).clamp(2, 19.5),
+        tilt: old.tilt,
+        bearing: old.bearing,
+      ),
+    );
+  }
+
+  Future<void> togglePerspective() async {
+    _is3D = !_is3D;
+    notifyListeners();
+    final old = camera;
+    await _animate(
+      ml.CameraPosition(
+        target: old.target,
+        zoom: old.zoom,
+        tilt: _is3D ? 55 : 0,
+        bearing: old.bearing,
+      ),
+    );
+  }
+
+  Future<void> north() {
+    final old = camera;
+    return _animate(
+      ml.CameraPosition(
+        target: old.target,
+        zoom: old.zoom,
+        tilt: old.tilt,
+        bearing: 0,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _native = null;
+    super.dispose();
+  }
+}
+
+class CartoonMap extends StatefulWidget {
+  const CartoonMap({
+    super.key,
+    required this.controller,
+    required this.palette,
+    required this.location,
+    required this.locationColor,
+    this.nativeEnabled = true,
+    this.onUserGesture,
+  });
+  final CartoonMapController controller;
+  final RadarPalette palette;
+  final geo.LatLng? location;
+  final Color locationColor;
+  final bool nativeEnabled;
+  final VoidCallback? onUserGesture;
+  @override
+  State<CartoonMap> createState() => _CartoonMapState();
+}
+
+class _CartoonMapState extends State<CartoonMap> {
+  http.Client? _client;
+  Future<Map<String, dynamic>>? _metadata;
+  Map<String, dynamic>? _source;
+  ml.MapLibreMapController? _native;
+  Timer? _watchdog;
+  bool _styleLoaded = false;
+  bool _rendered = false;
+  bool _timedOut = false;
+  int _revision = 0;
+  late String _styleString;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.nativeEnabled) _start();
+  }
+
+  void _start() {
+    _metadata = _fetchMetadata();
+    _styleLoaded = false;
+    _rendered = false;
+    _timedOut = false;
+    _watchdog?.cancel();
+    _watchdog = Timer(const Duration(seconds: 25), () {
+      if (mounted && !_rendered) setState(() => _timedOut = true);
+    });
+  }
+
+  Future<Map<String, dynamic>> _fetchMetadata() async {
+    final response = await (_client ??= http.Client())
+        .get(
+          Uri.parse(cartoonTileJsonUrl),
+          headers: {'User-Agent': 'EventRadar/1.0 (Android visual prototype)'},
+        )
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw const FormatException('Vira zemljevida ni mogoče naložiti.');
+    }
+    final source = jsonDecode(response.body) as Map<String, dynamic>;
+    final tiles = source['tiles'];
+    if (tiles is! List ||
+        tiles.isEmpty ||
+        tiles.any((url) => url is! String || !url.startsWith('https://'))) {
+      throw const FormatException('Neveljaven vir zemljevida.');
+    }
+    _source = source;
+    _rebuildStyle();
+    return source;
+  }
+
+  void _rebuildStyle() {
+    _styleString = jsonEncode(
+      buildCartoonStyle(palette: widget.palette, tileJson: _source),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant CartoonMap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.palette.id != widget.palette.id && _source != null) {
+      _styleLoaded = false;
+      _rebuildStyle();
+    } else if (oldWidget.location != widget.location ||
+        oldWidget.locationColor != widget.locationColor) {
+      unawaited(_syncLocation());
+    }
+  }
+
+  Future<void> _syncLocation() async {
+    final native = _native;
+    if (!_styleLoaded || native == null) return;
+    try {
+      await native.setGeoJsonSource(
+        locationSourceId,
+        locationFeatures(widget.location, widget.locationColor),
+      );
+    } on PlatformException {
+      // A newer style load will synchronize the latest fix in its callback.
+    }
+  }
+
+  Future<void> _onStyleLoaded() async {
+    if (!mounted) return;
+    _styleLoaded = true;
+    await _syncLocation();
+  }
+
+  void _onRendered() {
+    if (!mounted || !_styleLoaded || _rendered) return;
+    _watchdog?.cancel();
+    setState(() {
+      _rendered = true;
+      _timedOut = false;
+    });
+  }
+
+  void _retry() {
+    widget.controller.detach(_native);
+    _native = null;
+    setState(() {
+      _revision++;
+      _start();
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.controller.detach(_native);
+    _watchdog?.cancel();
+    _client?.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.nativeEnabled) {
+      // Widget tests deliberately avoid native views and network traffic.
+      return ColoredBox(
+        color: widget.palette.background,
+        child: widget.location == null
+            ? null
+            : Semantics(
+                label: 'Moja lokacija',
+                child: Center(
+                  child: Icon(
+                    Icons.fiber_manual_record,
+                    color: widget.locationColor,
+                  ),
+                ),
+              ),
+      );
+    }
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _metadata,
+      builder: (context, snapshot) {
+        final error = snapshot.hasError || _timedOut;
+        return Stack(
+          children: [
+            if (snapshot.hasData)
+              Positioned.fill(
+                child: ml.MapLibreMap(
+                  key: ValueKey(_revision),
+                  styleString: _styleString,
+                  initialCameraPosition: widget.controller.camera,
+                  minMaxZoomPreference: const ml.MinMaxZoomPreference(2, 19.5),
+                  trackCameraPosition: true,
+                  compassEnabled: false,
+                  attributionEnabled: false,
+                  annotationOrder: const [],
+                  androidView: const ml.AndroidMapView(
+                    surface: ml.AndroidMapSurface.textureView,
+                  ),
+                  onMapCreated: (controller) {
+                    _native = controller;
+                    widget.controller.attach(controller);
+                    if (widget.location != null) {
+                      widget.controller.centerOn(widget.location!);
+                    }
+                  },
+                  onStyleLoadedCallback: _onStyleLoaded,
+                  onMapIdle: _onRendered,
+                  onCameraMoveStarted: (reason) {
+                    if (reason == ml.CameraMoveReason.gesture) {
+                      widget.onUserGesture?.call();
+                    }
+                  },
+                ),
+              ),
+            if (error)
+              Positioned(
+                top: MediaQuery.paddingOf(context).top + 198,
+                left: 20,
+                right: 20,
+                child: GlassPanel(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          '3D zemljevid ni dosegljiv. Preveri povezavo.',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Ponovno naloži zemljevid',
+                        onPressed: _retry,
+                        icon: const Icon(Icons.refresh_rounded),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            if (!_rendered && !error)
+              Center(
+                child: IgnorePointer(
+                  child: GlassPanel(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 17,
+                          height: 17,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: widget.palette.accent,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Text(
+                          'Gradim tvoj svet …',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

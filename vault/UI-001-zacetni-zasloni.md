@@ -2,7 +2,7 @@
 
 - Datum: 16. 12. 2026
 - Veja: `codex/eventradar-vizualni-prototip`
-- Stanje: **čaka na uporabniški preizkus**
+- Stanje: **združeno v main na izrecno uporabnikovo naročilo**, do `8ddada6`. Zapis spodaj ohranja prejšnji tehnični pregled; nova 3D izvedba je v UI-002.
 - Zahteva: [REF-001–004](reference/README.md), futurističen glasbeni občutek. Prijava → uporabniško ime in moder/rožnat stickman → zemljevid z barvno lokacijsko piko. Brez dogodkov.
 - Izvedba: Flutter za Android, lokalni profili in ohranjena seja; dostop do lokacije šele ob uporabnikovi akciji. Dejanska lokacija naprave, v emulatorju simulirana. Brez dovoljenja je prikazan predogled Ljubljane brez izmišljene pike.
 - Interakcije: pomikanje obrazcev, tipkanje, izbira karakterja, prehodi, premikanje/povečava zemljevida, osvežitev lokacije, profil in odjava.

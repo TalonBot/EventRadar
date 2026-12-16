@@ -13,6 +13,17 @@ Vsaka nova slikovna priloga dobi ID, arhivirano sliko in razvrstitev. Uporabniko
 
 Izvor: štiri slike, ki jih je Tilen priložil v pogovoru. Slike so reference za oblikovanje in niso vključene kot ozadje ali sploščen posnetek uporabniškega vmesnika aplikacije.
 
+## Reference za 3D svet — uporabnikova želena smer
+
+| ID | Slika | Kaj uporabiva | Omejitev |
+| --- | --- | --- | --- |
+| REF-005 | [Prostorska mapa](dobre/REF-005-prostorska-mapa.png) | Poševna kamera, globina, zemljevid resničnega sveta in 3D stavbe | Fotorealizem je referenca za prostor; končni slog želimo risankast |
+| REF-006 | [Cartoon stavbe](dobre/REF-006-cartoon-stavbe.png) | Preprosti volumni, čiste barve, jasno berljive ceste in zelenje | Ilustracij ne uporabljava kot ploščice ali modele brez ustreznih pravic |
+| REF-007 | [Neonsko mesto](dobre/REF-007-neonsko-mesto.png) | Glavna umetniška smer: vijolično/modre stavbe, topli poudarki in glasbeno nočno vzdušje | Prva osnova uporablja izrisane stavbe; podrobni modeli oken, dreves in avtomobilov niso samodejno zagotovljeni |
+| REF-008 | [Stilizirane soseske](dobre/REF-008-stilizirane-soseske.png) | Dosleden slog sosesk, parkov in ulic čez ves zemljevid | Vodni žig in komercialne ilustracije ostanejo samo referenca; ne vključujeva jih v aplikacijo |
+
+Izvor: štiri nove slikovne priloge Tilna. Vse so dobre reference za izrecno zahtevani cilj; ocena po posameznih elementih je navedena zgoraj.
+
 ## Slabe ideje
 
 Uporabnik ni posredoval slabih referenc. Posamezne omejitve v zgornji tabeli so prilagoditve za mobilni prototip in ne pomenijo zavrnitve referenc.
@@ -30,5 +41,16 @@ Ti posnetki so razvrščeni kot dobri primeri prve izvedbe zaradi vidne hierarhi
 | UI-001-D1 | [Prijava](dobre/UI-001-prijava.png) | Velik naslov, jasen vnos in primarna akcija, glasbeni motiv |
 | UI-001-D2 | [Izbira karakterja](dobre/UI-001-karakterja.png) | Oba stickmana, označena izbira, modra/rožnata barva |
 | UI-001-D3 | [Temen zemljevid](dobre/UI-001-zemljevid.png) | Delujoče ploščice, lebdeči gumbi, profil in jasna zahteva za lokacijo |
+
+## 3D izvedba in teme — začasna pozitivna ocena agenta
+
+| ID | Slika | Kaj deluje v tehničnem pregledu | Potrditev |
+| --- | --- | --- | --- |
+| UI-002-D1 | [Ocean v 3D](dobre/UI-002-3d-ocean.png) | Prostorski volumni, barvne skupine stavb, geografsko pravilna modra pika | Čaka na Tilna |
+| UI-002-D3 | [Vijolična v 3D](dobre/UI-002-3d-violet.png) | Obnovljena tema po ponovnem zagonu in barvna ločitev identitete | Čaka na Tilna |
+| UI-002-D2 | [Ocean v 2D](dobre/UI-002-2d-ocean.png) | Preklop kamere in ohranjena lokacija | Čaka na Tilna |
+| UI-003-D1 | [Izbirnik teme](dobre/UI-003-izbirnik-teme.png) | Štiri skupne teme in razumljiva ločitev barve karakterja | Čaka na Tilna |
+
+Podrobnosti in omejitve: [UI-002](../UI-002-3d-in-teme.md). Podrobni modeli iz referenc še niso izvedeni; posnetki prikazujejo prvo geometrijsko osnovo.
 
 [Mapa za prihodnje slabe reference](slabe/README.md)

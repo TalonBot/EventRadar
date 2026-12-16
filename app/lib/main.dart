@@ -7,6 +7,7 @@ import 'src/location_source.dart';
 import 'src/map_screen.dart';
 import 'src/profile_store.dart';
 import 'src/visuals.dart';
+import 'src/appearance.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,7 +20,12 @@ Future<void> main() async {
     ),
   );
   final preferences = await SharedPreferences.getInstance();
-  runApp(EventRadarApp(store: ProfileStore(preferences)));
+  runApp(
+    EventRadarApp(
+      store: ProfileStore(preferences),
+      appearance: AppearanceStore(preferences),
+    ),
+  );
 }
 
 class EventRadarApp extends StatefulWidget {
@@ -28,11 +34,13 @@ class EventRadarApp extends StatefulWidget {
     required this.store,
     this.locationSource = const DeviceLocationSource(),
     this.loadMapTiles = true,
+    this.appearance,
   });
 
   final ProfileStore store;
   final LocationSource locationSource;
   final bool loadMapTiles;
+  final AppearanceStore? appearance;
 
   @override
   State<EventRadarApp> createState() => _EventRadarAppState();
@@ -40,32 +48,46 @@ class EventRadarApp extends StatefulWidget {
 
 class _EventRadarAppState extends State<EventRadarApp> {
   bool _creating = false;
+  late final AppearanceStore _appearance =
+      widget.appearance ?? AppearanceStore();
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'EventRadar',
-    debugShowCheckedModeBanner: false,
-    theme: radarTheme,
-    home: ListenableBuilder(
-      listenable: widget.store,
-      builder: (context, _) {
-        final profile = widget.store.activeProfile;
-        if (profile != null) {
-          return RadarMapScreen(
-            profile: profile,
-            store: widget.store,
-            locationSource: widget.locationSource,
-            loadTiles: widget.loadMapTiles,
-          );
-        }
-        return AuthScreen(
-          key: ValueKey(_creating),
-          creating: _creating,
-          store: widget.store,
-          onSwitch: () => setState(() => _creating = !_creating),
-          onComplete: () => setState(() => _creating = false),
-        );
-      },
+  void dispose() {
+    if (widget.appearance == null) _appearance.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _appearance,
+    builder: (context, _) => AppearanceScope(
+      store: _appearance,
+      child: MaterialApp(
+        title: 'EventRadar',
+        debugShowCheckedModeBanner: false,
+        theme: buildRadarTheme(_appearance.palette),
+        home: ListenableBuilder(
+          listenable: widget.store,
+          builder: (context, _) {
+            final profile = widget.store.activeProfile;
+            if (profile != null) {
+              return RadarMapScreen(
+                profile: profile,
+                store: widget.store,
+                locationSource: widget.locationSource,
+                loadTiles: widget.loadMapTiles,
+              );
+            }
+            return AuthScreen(
+              key: ValueKey(_creating),
+              creating: _creating,
+              store: widget.store,
+              onSwitch: () => setState(() => _creating = !_creating),
+              onComplete: () => setState(() => _creating = false),
+            );
+          },
+        ),
+      ),
     ),
   );
 }

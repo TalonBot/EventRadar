@@ -1,12 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'location_source.dart';
 import 'profile_store.dart';
 import 'visuals.dart';
+import 'appearance.dart';
+import 'cartoon_map.dart';
 
 class RadarMapScreen extends StatefulWidget {
   const RadarMapScreen({
@@ -26,13 +28,12 @@ class RadarMapScreen extends StatefulWidget {
 
 class _RadarMapScreenState extends State<RadarMapScreen>
     with WidgetsBindingObserver {
-  final _map = MapController();
-  static const _previewCenter = LatLng(46.0569, 14.5058);
-  RadarLocation _location = const RadarLocation(LocationState.needsPermission);
+  final _map = CartoonMapController();
+  RadarLocation _location = RadarLocation(LocationState.needsPermission);
   bool _locating = false;
-  bool _mapReady = false;
-  bool _tileError = false;
-  int _tileRevision = 0;
+  bool _followUser = true;
+  bool _foreground = true;
+  StreamSubscription<RadarLocation>? _positionSubscription;
 
   @override
   void initState() {
@@ -44,13 +45,22 @@ class _RadarMapScreenState extends State<RadarMapScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _positionSubscription?.cancel();
     _map.dispose();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && !_locating) _locate();
+    if (state == AppLifecycleState.resumed) {
+      _foreground = true;
+      if (!_locating) _locate();
+    }
+    if (state == AppLifecycleState.paused) {
+      _foreground = false;
+      _positionSubscription?.cancel();
+      _positionSubscription = null;
+    }
   }
 
   Future<void> _locate({bool requestPermission = false}) async {
@@ -60,14 +70,35 @@ class _RadarMapScreenState extends State<RadarMapScreen>
       requestPermission: requestPermission,
     );
     if (!mounted) return;
+    if (!_foreground) {
+      setState(() => _locating = false);
+      return;
+    }
     setState(() {
       _location = result;
       _locating = false;
     });
-    if (result.point != null && _mapReady) _map.move(result.point!, 15.4);
+    if (result.point != null && _followUser) _map.centerOn(result.point!);
+    if (result.state == LocationState.ready && _positionSubscription == null) {
+      _positionSubscription = widget.locationSource.watch().listen(
+        (fix) {
+          if (!mounted) return;
+          setState(() => _location = fix);
+          if (_followUser && fix.point != null) _map.centerOn(fix.point!);
+        },
+        onError: (Object error) {
+          if (mounted) {
+            setState(
+              () => _location = const RadarLocation(LocationState.unavailable),
+            );
+          }
+        },
+      );
+    }
   }
 
   void _locationAction() {
+    _followUser = true;
     if (_location.state == LocationState.deniedForever) {
       Geolocator.openAppSettings();
     } else if (_location.state == LocationState.disabled) {
@@ -77,10 +108,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
     }
   }
 
-  void _zoom(double delta) => _map.move(
-    _map.camera.center,
-    (_map.camera.zoom + delta).clamp(3.0, 19.0),
-  );
+  void _zoom(double delta) => _map.zoom(delta);
 
   Future<void> _openLink(String url) async {
     if (!await launchUrl(
@@ -88,9 +116,8 @@ class _RadarMapScreenState extends State<RadarMapScreen>
           mode: LaunchMode.externalApplication,
         ) &&
         mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Povezave ni mogoče odpreti.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Povezave ni mogoče odpreti.')));
     }
   }
 
@@ -98,35 +125,32 @@ class _RadarMapScreenState extends State<RadarMapScreen>
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: RadarColors.surface,
+      backgroundColor: context.palette.surface,
       builder: (sheetContext) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(26, 4, 26, 26),
+          padding: EdgeInsets.fromLTRB(26, 4, 26, 26),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Stickman(tone: widget.profile.tone, size: 78),
-              const SizedBox(height: 13),
+              SizedBox(height: 13),
               Text(
                 widget.profile.username,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
               ),
-              const SizedBox(height: 5),
+              SizedBox(height: 5),
               Text(
                 widget.profile.tone == AvatarTone.blue
                     ? 'Moder signal'
                     : 'Rožnat signal',
                 style: TextStyle(color: RadarColors.tone(widget.profile.tone)),
               ),
-              const SizedBox(height: 10),
-              const Text(
+              SizedBox(height: 10),
+              Text(
                 'Profil je shranjen na tej napravi.',
-                style: TextStyle(color: RadarColors.muted, fontSize: 12),
+                style: TextStyle(color: context.palette.muted, fontSize: 12),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: 24),
               NeonButton(
                 label: 'Odjavi se',
                 icon: Icons.logout_rounded,
@@ -137,7 +161,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                   } on Object {
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text('Odjava ni uspela. Poskusi znova.'),
                         ),
                       );
@@ -186,82 +210,16 @@ class _RadarMapScreenState extends State<RadarMapScreen>
       body: Stack(
         children: [
           Positioned.fill(
-            child: FlutterMap(
-              mapController: _map,
-              options: MapOptions(
-                initialCenter: _previewCenter,
-                initialZoom: 14.3,
-                minZoom: 3,
-                maxZoom: 19,
-                backgroundColor: const Color(0xFF0D1423),
-                onMapReady: () {
-                  _mapReady = true;
-                  if (_location.point != null) {
-                    _map.move(_location.point!, 15.4);
-                  }
-                },
-                interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-                ),
-              ),
-              children: [
-                if (widget.loadTiles)
-                  ColorFiltered(
-                    colorFilter: const ColorFilter.matrix([
-                      -.15945,
-                      -.5364,
-                      -.05415,
-                      0,
-                      211,
-                      -.15945,
-                      -.5364,
-                      -.05415,
-                      0,
-                      220,
-                      -.14882,
-                      -.50064,
-                      -.05054,
-                      0,
-                      224,
-                      0,
-                      0,
-                      0,
-                      1,
-                      0,
-                    ]),
-                    child: TileLayer(
-                      key: ValueKey(_tileRevision),
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName: 'si.eventradar.eventradar',
-                      maxNativeZoom: 19,
-                      errorTileCallback: (_, _, _) {
-                        if (!_tileError && mounted) {
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            if (mounted) setState(() => _tileError = true);
-                          });
-                        }
-                      },
-                    ),
-                  ),
-                if (ready && _location.point != null)
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        point: _location.point!,
-                        width: 90,
-                        height: 90,
-                        child: Semantics(
-                          label: 'Moja lokacija',
-                          child: SignalDot(color: accent),
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
+            child: CartoonMap(
+              controller: _map,
+              palette: context.palette,
+              location: ready ? _location.point : null,
+              locationColor: accent,
+              nativeEnabled: widget.loadTiles,
+              onUserGesture: () => _followUser = false,
             ),
           ),
-          const Positioned(
+          Positioned(
             top: 0,
             left: 0,
             right: 0,
@@ -273,9 +231,9 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      RadarColors.background,
-                      Color(0xE6080A14),
-                      Color(0x00080A14),
+                      context.palette.background,
+                      context.palette.background.withValues(alpha: .88),
+                      context.palette.background.withValues(alpha: 0),
                     ],
                   ),
                 ),
@@ -291,14 +249,15 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                   right: 22,
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
                           child: Brand(compact: true),
                         ),
                       ),
-                      const SizedBox(width: 20),
+                      ThemePickerButton(),
+                      SizedBox(width: 8),
                       Semantics(
                         label: 'Odpri profil',
                         button: true,
@@ -309,7 +268,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                             width: 46,
                             height: 46,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF161A2A),
+                              color: context.palette.surface,
                               borderRadius: BorderRadius.circular(15),
                               border: Border.all(
                                 color: accent.withValues(alpha: .5),
@@ -335,19 +294,19 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Eyebrow(
-                          ready ? 'POVEZAN S SVOJIM SVETOM' : 'RAZIŠČI OKOLICO',
-                          color: accent,
+                          'TVOJE MESTO V NOVI DIMENZIJI',
+                          color: context.palette.accent,
                         ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'Tvoj radar.',
+                        SizedBox(height: 10),
+                        Text(
+                          'Tvoj svet.',
                           style: TextStyle(
                             fontSize: 37,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -1.6,
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        SizedBox(height: 6),
                         Row(
                           children: [
                             Container(
@@ -355,14 +314,14 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                               height: 6,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: ready ? accent : RadarColors.muted,
+                                color: ready ? accent : context.palette.muted,
                               ),
                             ),
-                            const SizedBox(width: 7),
+                            SizedBox(width: 7),
                             Text(
                               ready ? 'Ti si tukaj' : 'Predogled · Ljubljana',
-                              style: const TextStyle(
-                                color: RadarColors.muted,
+                              style: TextStyle(
+                                color: context.palette.muted,
                                 fontSize: 12,
                               ),
                             ),
@@ -372,33 +331,41 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                     ),
                   ),
                 ),
-                if (_tileError)
-                  Positioned(
-                    top: 204,
-                    left: 22,
-                    right: 22,
-                    child: GlassPanel(
-                      padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-                      child: Row(
-                        children: [
-                          const Expanded(
+                Positioned(
+                  top: 220,
+                  left: 22,
+                  child: ListenableBuilder(
+                    listenable: _map,
+                    builder: (context, _) => Column(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            color: context.palette.surface,
+                            borderRadius: BorderRadius.circular(17),
+                            border: Border.all(color: context.palette.line),
+                          ),
+                          child: TextButton(
+                            key: Key('map-perspective'),
+                            onPressed: _map.togglePerspective,
                             child: Text(
-                              'Zemljevid ni dosegljiv. Preveri povezavo.',
-                              style: TextStyle(fontSize: 11),
+                              _map.is3D ? '3D' : '2D',
+                              style: TextStyle(
+                                color: context.palette.accent,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                          IconButton(
-                            tooltip: 'Ponovno naloži zemljevid',
-                            icon: const Icon(Icons.refresh_rounded),
-                            onPressed: () => setState(() {
-                              _tileError = false;
-                              _tileRevision++;
-                            }),
-                          ),
-                        ],
-                      ),
+                        ),
+                        SizedBox(height: 10),
+                        RoundControl(
+                          icon: Icons.explore_outlined,
+                          label: 'Usmeri proti severu',
+                          onPressed: _map.north,
+                        ),
+                      ],
                     ),
                   ),
+                ),
                 Positioned(
                   right: 22,
                   bottom: 252,
@@ -409,13 +376,13 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                         label: 'Povečaj zemljevid',
                         onPressed: () => _zoom(1),
                       ),
-                      const SizedBox(height: 9),
+                      SizedBox(height: 9),
                       RoundControl(
                         icon: Icons.remove_rounded,
                         label: 'Pomanjšaj zemljevid',
                         onPressed: () => _zoom(-1),
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16),
                       RoundControl(
                         icon: Icons.my_location_rounded,
                         label: 'Centriraj mojo lokacijo',
@@ -430,7 +397,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                   right: 20,
                   bottom: 37,
                   child: GlassPanel(
-                    accent: accent,
+                    accent: context.palette.accent,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -450,7 +417,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                                 size: 36,
                               ),
                             ),
-                            const SizedBox(width: 13),
+                            SizedBox(width: 13),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -459,18 +426,18 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                                     widget.profile.username,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 17,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  const SizedBox(height: 3),
+                                  SizedBox(height: 3),
                                   Text(
                                     _locating ? 'Iščem tvoj signal …' : message,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
                                       height: 1.5,
-                                      color: RadarColors.muted,
+                                      color: context.palette.muted,
                                     ),
                                   ),
                                 ],
@@ -484,10 +451,10 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                               ),
                           ],
                         ),
-                        const SizedBox(height: 17),
+                        SizedBox(height: 17),
                         NeonButton(
                           label: action,
-                          color: accent,
+                          color: context.palette.accent,
                           icon: Icons.near_me_rounded,
                           busy: _locating,
                           onPressed: _locationAction,
@@ -500,24 +467,21 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                   left: 15,
                   right: 15,
                   bottom: 0,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      TextButton(
-                        onPressed: () => _openLink(
-                          'https://www.openstreetmap.org/copyright',
-                        ),
-                        style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFFB3B7C7),
-                          minimumSize: const Size(0, 32),
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                        ),
-                        child: const Text(
-                          '© OpenStreetMap contributors',
-                          style: TextStyle(fontSize: 10),
-                        ),
+                  child: Center(
+                    child: TextButton(
+                      onPressed: () =>
+                          _openLink('https://openfreemap.org/quick_start/'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: context.palette.muted,
+                        minimumSize: Size(0, 32),
+                        padding: EdgeInsets.symmetric(horizontal: 6),
                       ),
-                    ],
+                      child: Text(
+                        '© OpenStreetMap contributors · OpenMapTiles · OpenFreeMap',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 9),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -527,48 +491,4 @@ class _RadarMapScreenState extends State<RadarMapScreen>
       ),
     );
   }
-}
-
-class SignalDot extends StatelessWidget {
-  const SignalDot({super.key, required this.color});
-  final Color color;
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Container(
-      width: 84,
-      height: 84,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [
-            color.withValues(alpha: .24),
-            color.withValues(alpha: .04),
-            Colors.transparent,
-          ],
-        ),
-      ),
-      alignment: Alignment.center,
-      child: Container(
-        width: 47,
-        height: 47,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: color.withValues(alpha: .35)),
-        ),
-        alignment: Alignment.center,
-        child: Container(
-          width: 19,
-          height: 19,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 3),
-            boxShadow: [
-              BoxShadow(color: color.withValues(alpha: .8), blurRadius: 18),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }

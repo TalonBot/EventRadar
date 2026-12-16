@@ -2,7 +2,7 @@
 
 ## Okolje
 
-EventRadar ima prvi [Flutter prototip za Android](../app/README.md): lokalno prijavo, ustvarjanje profila z izbiro karakterja in temen zemljevid. V tej fazi še ni dogodkov ali strežniških funkcij.
+EventRadar ima [Flutter prototip za Android](../app/README.md): lokalno prijavo, izbiro karakterja, stiliziran 3D zemljevid in štiri barvne teme. V tej fazi še ni dogodkov ali strežniških funkcij. Ikona palete spremeni temo, gumb 3D/2D pa naklon zemljevida.
 
 Za delo uporabljava Flutter, Android Studio, Android SDK in Android Emulator. Za prostoročno označevanje posnetkov uporabljava ShareX. SDK, emulatorji in namestitve so lokalni ter ne sodijo v Git.
 

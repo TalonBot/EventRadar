@@ -39,6 +39,11 @@ REQUIRED = (
     "app/android/app/src/main/AndroidManifest.xml",
     "vault/reference/README.md",
     "vault/UI-001-zacetni-zasloni.md",
+    "vault/UI-002-3d-in-teme.md",
+    "app/lib/src/appearance.dart",
+    "app/lib/src/cartoon_map.dart",
+    "app/lib/src/cartoon_style.dart",
+    "app/test/appearance_map_test.dart",
 )
 
 
