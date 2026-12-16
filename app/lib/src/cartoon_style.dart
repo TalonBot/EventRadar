@@ -25,12 +25,54 @@ const buildingHeight = [
     ['get', 'render_height'],
     9,
   ],
-  buildingBase,
+  ['+', buildingBase, 2],
 ];
 const buildingFilter = [
   '!',
   ['has', 'hide_3d'],
 ];
+
+// Tile feature IDs are stable, but their low bits are strongly correlated.
+// Reduce before multiplication so the expression remains exactly representable.
+const buildingHash = [
+  '%',
+  [
+    '+',
+    [
+      '*',
+      [
+        '%',
+        [
+          'abs',
+          [
+            'to-number',
+            ['id'],
+            ['get', 'osm_id'],
+            ['get', 'id'],
+            0,
+          ],
+        ],
+        104729,
+      ],
+      48271,
+    ],
+    12820163,
+  ],
+  2147483647,
+];
+// A tiny deterministic offset separates equally high overlapping source parts.
+// It never depends on the selected palette or current tile/camera.
+const buildingRoofTop = [
+  '+',
+  buildingHeight,
+  [
+    '/',
+    ['%', buildingHash, 257],
+    1024,
+  ],
+];
+const buildingWallTop = ['-', buildingRoofTop, 1.0];
+const buildingRoofBase = ['-', buildingRoofTop, .85];
 
 List<Object> _variedColor(List<String> colors) => [
   'match',
@@ -39,10 +81,39 @@ List<Object> _variedColor(List<String> colors) => [
     [
       'floor',
       [
-        'to-number',
-        ['id'],
-        ['get', 'render_height'],
-        0,
+        '/',
+        [
+          '%',
+          [
+            '+',
+            [
+              '*',
+              [
+                '%',
+                [
+                  'abs',
+                  [
+                    'to-number',
+                    [
+                      'coalesce',
+                      ['feature-state', 'building-unit'],
+                      ['id'],
+                      ['get', 'osm_id'],
+                      ['get', 'id'],
+                      0,
+                    ],
+                    0,
+                  ],
+                ],
+                104729,
+              ],
+              48271,
+            ],
+            12820163,
+          ],
+          2147483647,
+        ],
+        128,
       ],
     ],
     colors.length,
@@ -158,13 +229,13 @@ Map<String, dynamic> buildCartoonStyle({
     'version': 8,
     'name': 'EventRadar Cartoon / ${palette.id.name}',
     'metadata': {
-      'eventradar:version': 1,
+      'eventradar:version': 2,
       'eventradar:height-fallback-metres': 9,
     },
     'glyphs': 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     'light': {
       'anchor': 'viewport',
-      'color': '#fff1e0',
+      'color': palette.mapLight,
       'intensity': .46,
       'position': [1.5, 210, 35],
     },
@@ -254,7 +325,7 @@ Map<String, dynamic> buildCartoonStyle({
       line(
         'road-centres',
         'transportation',
-        '#c4bcb0',
+        palette.id == RadarThemeId.monochrome ? '#a4a8ae' : '#c4bcb0',
         width(0, .6),
         filter: majorRoads,
         dash: [2, 5],
@@ -262,7 +333,7 @@ Map<String, dynamic> buildCartoonStyle({
       line(
         'paths',
         'transportation',
-        '#9d9c9b',
+        palette.id == RadarThemeId.monochrome ? '#888e96' : '#9d9c9b',
         width(.1, 2),
         filter: [
           'in',
@@ -308,13 +379,13 @@ Map<String, dynamic> buildCartoonStyle({
           'paint': {
             'fill-extrusion-color': _variedColor(palette.buildingWalls),
             'fill-extrusion-base': buildingBase,
-            'fill-extrusion-height': buildingHeight,
+            'fill-extrusion-height': buildingWallTop,
             'fill-extrusion-opacity': 1,
             'fill-extrusion-vertical-gradient': true,
           },
         },
-      // Separate thin roof volumes work on current Native SDKs, unlike the
-      // not-yet-supported fill-extrusion-roof-color style property.
+      // Walls finish 1 m below the roof surface; the cap starts .15 m above
+      // the wall top. No shared faces between separate extrusion draw calls.
       {
         'id': 'building-roofs',
         'type': 'fill-extrusion',
@@ -324,8 +395,8 @@ Map<String, dynamic> buildCartoonStyle({
         'filter': buildingFilter,
         'paint': {
           'fill-extrusion-color': _variedColor(palette.buildingRoofs),
-          'fill-extrusion-base': buildingHeight,
-          'fill-extrusion-height': ['+', buildingHeight, .65],
+          'fill-extrusion-base': buildingRoofBase,
+          'fill-extrusion-height': buildingRoofTop,
           'fill-extrusion-opacity': 1,
           'fill-extrusion-vertical-gradient': false,
         },
@@ -355,7 +426,9 @@ Map<String, dynamic> buildCartoonStyle({
           'text-padding': 15,
         },
         'paint': {
-          'text-color': '#eee8fa',
+          'text-color': palette.id == RadarThemeId.monochrome
+              ? '#e9edf0'
+              : '#eee8fa',
           'text-halo-color': colorHex(palette.background),
           'text-halo-width': 1.5,
         },
@@ -374,7 +447,9 @@ Map<String, dynamic> buildCartoonStyle({
           'text-padding': 25,
         },
         'paint': {
-          'text-color': '#d5cedc',
+          'text-color': palette.id == RadarThemeId.monochrome
+              ? '#c5cbd1'
+              : '#d5cedc',
           'text-halo-color': colorHex(palette.background),
           'text-halo-width': 1,
         },

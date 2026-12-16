@@ -26,7 +26,7 @@ Izvor: štiri nove slikovne priloge Tilna. Vse so dobre reference za izrecno zah
 
 ## Slabe ideje
 
-Uporabnik ni posredoval slabih referenc. Posamezne omejitve v zgornji tabeli so prilagoditve za mobilni prototip in ne pomenijo zavrnitve referenc.
+Uporabnik je pri UI-004 posredoval slabe primere izvedbe. Ocena zadeva prekrivanje površin in razdrobljene barve; ne pomeni zavrnitve prvotnih oblikovalskih referenc.
 
 | ID | Slika | Razlog in ocenjevalec | Stanje |
 | --- | --- | --- | --- |
@@ -54,3 +54,16 @@ Ti posnetki so razvrščeni kot dobri primeri prve izvedbe zaradi vidne hierarhi
 Podrobnosti in omejitve: [UI-002](../UI-002-3d-in-teme.md). Podrobni modeli iz referenc še niso izvedeni; posnetki prikazujejo prvo geometrijsko osnovo.
 
 [Mapa za prihodnje slabe reference](slabe/README.md)
+
+## UI-004 — uporabnikove pripombe in nova barvna smer
+
+Izvor: štiri nove slikovne priloge v pogovoru, arhivirane iz začasnih datotek. [Pregled popravka](../UI-004-palete-in-stavbe.md).
+
+| ID | Slika | Razvrstitev in razlog | Stanje |
+| --- | --- | --- | --- |
+| REF-009 | [Sunset](dobre/REF-009-sunset-barve.png) | Dobra referenca po začasni presoji agenta: uporabnik jo je priložil ob zahtevi za palete; topel horizont, vijolična/modra podlaga | Umirjena prilagoditev za aplikacijo čaka na potrditev |
+| UI-004-N1 | [Prekrivanje barv](slabe/UI-004-N1-prekrivanje-barv.png) | Uporabnik: barve glitchajo po strehi; slab primer izvedbe | Popravek čaka na vizualni preizkus |
+| UI-004-N2 | [Prekrivanje od blizu](slabe/UI-004-N2-prekrivanje-barv.png) | Uporabnik: isto prekrivanje, drug izrez | Popravek čaka na vizualni preizkus |
+| UI-004-N3 | [Razdrobljena stavba](slabe/UI-004-N3-razdrobljena-stavba.png) | Uporabnik: barva se deli po podatkovnih delih, stavba ni enota | Združevanje delov čaka na uporabniški preizkus |
+
+[Ustvarjeni barvni kolaz](../palete/barvni-kolaz.png) je predlog agenta in natančen prikaz aplikacijskih žetonov, ne potrjen končni izgled.

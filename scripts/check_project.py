@@ -44,6 +44,13 @@ REQUIRED = (
     "app/lib/src/cartoon_map.dart",
     "app/lib/src/cartoon_style.dart",
     "app/test/appearance_map_test.dart",
+    "app/lib/src/building_units.dart",
+    "app/test/building_units_test.dart",
+    "vault/UI-004-palete-in-stavbe.md",
+    "vault/palete/README.md",
+    "vault/palete/barvni-kolaz.png",
+    "vault/palete/palete.json",
+    "scripts/izvozi-palete.py",
 )
 
 

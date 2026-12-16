@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1100" viewBox="0 0 1440 1100">
+<rect width="1440" height="1100" fill="#0b0e16"/>
+<text x="52" y="75" font-family="Segoe UI,Arial,sans-serif" font-size="40" fill="#f0eef7">EVENTRADAR / MATERIAL PALETTES</text>
+<text x="52" y="113" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#a4adbf">Osem usklajenih barv fasad na temo. Spodnji del vzorca prikazuje temnejšo streho.</text>
+<rect x="52" y="164" width="654" height="386" rx="24" fill="#1c2230"/>
+<rect x="53" y="165" width="652" height="384" rx="23" fill="#131925"/>
+<rect x="80" y="194" width="8" height="36" rx="4" fill="#B39BE8"/>
+<text x="103" y="221" font-family="Segoe UI,Arial,sans-serif" font-size="30" fill="#f0eef7">Glass Purple</text>
+<text x="80" y="265" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#a4adbf">Lavanda, dimno modra in mehka sliva</text>
+<rect x="80" y="295" width="62" height="151" rx="10" fill="#8e80b6"/>
+<rect x="80" y="401" width="62" height="45" rx="10" fill="#6c5b9e"/>
+<rect x="80" y="401" width="62" height="12" rx="0" fill="#6c5b9e"/>
+<text x="81" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#8E80B6</text>
+<rect x="154" y="295" width="62" height="151" rx="10" fill="#a496c6"/>
+<rect x="154" y="401" width="62" height="45" rx="10" fill="#826eb0"/>
+<rect x="154" y="401" width="62" height="12" rx="0" fill="#826eb0"/>
+<text x="155" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#A496C6</text>
+<rect x="228" y="295" width="62" height="151" rx="10" fill="#827db3"/>
+<rect x="228" y="401" width="62" height="45" rx="10" fill="#5f5a99"/>
+<rect x="228" y="401" width="62" height="12" rx="0" fill="#5f5a99"/>
+<text x="229" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#827DB3</text>
+<rect x="302" y="295" width="62" height="151" rx="10" fill="#b5a2c8"/>
+<rect x="302" y="401" width="62" height="45" rx="10" fill="#967cb1"/>
+<rect x="302" y="401" width="62" height="12" rx="0" fill="#967cb1"/>
+<text x="303" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#B5A2C8</text>
+<rect x="376" y="295" width="62" height="151" rx="10" fill="#7794b8"/>
+<rect x="376" y="401" width="62" height="45" rx="10" fill="#53759f"/>
+<rect x="376" y="401" width="62" height="12" rx="0" fill="#53759f"/>
+<text x="377" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#7794B8</text>
+<rect x="450" y="295" width="62" height="151" rx="10" fill="#99a6ca"/>
+<rect x="450" y="401" width="62" height="45" rx="10" fill="#7183b5"/>
+<rect x="450" y="401" width="62" height="12" rx="0" fill="#7183b5"/>
+<text x="451" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#99A6CA</text>
+<rect x="524" y="295" width="62" height="151" rx="10" fill="#c0a2bb"/>
+<rect x="524" y="401" width="62" height="45" rx="10" fill="#a77ea0"/>
+<rect x="524" y="401" width="62" height="12" rx="0" fill="#a77ea0"/>
+<text x="525" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#C0A2BB</text>
+<rect x="598" y="295" width="62" height="151" rx="10" fill="#958ab5"/>
+<rect x="598" y="401" width="62" height="45" rx="10" fill="#73659d"/>
+<rect x="598" y="401" width="62" height="12" rx="0" fill="#73659d"/>
+<text x="599" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#958AB5</text>
+<text x="80" y="520" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#8e98ab">ID stavbe → stalna barva; brez spreminjanja pri premikanju.</text>
+<rect x="734" y="164" width="654" height="386" rx="24" fill="#1c2230"/>
+<rect x="735" y="165" width="652" height="384" rx="23" fill="#131925"/>
+<rect x="762" y="194" width="8" height="36" rx="4" fill="#FFB08E"/>
+<text x="785" y="221" font-family="Segoe UI,Arial,sans-serif" font-size="30" fill="#f0eef7">Sunset</text>
+<text x="762" y="265" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#a4adbf">Marelica, korala in večerna vijolična</text>
+<rect x="762" y="295" width="62" height="151" rx="10" fill="#b46a88"/>
+<rect x="762" y="401" width="62" height="45" rx="10" fill="#964b69"/>
+<rect x="762" y="401" width="62" height="12" rx="0" fill="#964b69"/>
+<text x="763" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#B46A88</text>
+<rect x="836" y="295" width="62" height="151" rx="10" fill="#d59091"/>
+<rect x="836" y="401" width="62" height="45" rx="10" fill="#c46465"/>
+<rect x="836" y="401" width="62" height="12" rx="0" fill="#c46465"/>
+<text x="837" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#D59091</text>
+<rect x="910" y="295" width="62" height="151" rx="10" fill="#d8a07f"/>
+<rect x="910" y="401" width="62" height="45" rx="10" fill="#ca7d50"/>
+<rect x="910" y="401" width="62" height="12" rx="0" fill="#ca7d50"/>
+<text x="911" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#D8A07F</text>
+<rect x="984" y="295" width="62" height="151" rx="10" fill="#bc7972"/>
+<rect x="984" y="401" width="62" height="45" rx="10" fill="#a3564e"/>
+<rect x="984" y="401" width="62" height="12" rx="0" fill="#a3564e"/>
+<text x="985" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#BC7972</text>
+<rect x="1058" y="295" width="62" height="151" rx="10" fill="#a47a9f"/>
+<rect x="1058" y="401" width="62" height="45" rx="10" fill="#855b80"/>
+<rect x="1058" y="401" width="62" height="12" rx="0" fill="#855b80"/>
+<text x="1059" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#A47A9F</text>
+<rect x="1132" y="295" width="62" height="151" rx="10" fill="#7e7fa8"/>
+<rect x="1132" y="401" width="62" height="45" rx="10" fill="#5e5f8b"/>
+<rect x="1132" y="401" width="62" height="12" rx="0" fill="#5e5f8b"/>
+<text x="1133" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#7E7FA8</text>
+<rect x="1206" y="295" width="62" height="151" rx="10" fill="#deb38d"/>
+<rect x="1206" y="401" width="62" height="45" rx="10" fill="#d0935e"/>
+<rect x="1206" y="401" width="62" height="12" rx="0" fill="#d0935e"/>
+<text x="1207" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#DEB38D</text>
+<rect x="1280" y="295" width="62" height="151" rx="10" fill="#9c6f8c"/>
+<rect x="1280" y="401" width="62" height="45" rx="10" fill="#7a546c"/>
+<rect x="1280" y="401" width="62" height="12" rx="0" fill="#7a546c"/>
+<text x="1281" y="473" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#9C6F8C</text>
+<text x="762" y="520" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#8e98ab">ID stavbe → stalna barva; brez spreminjanja pri premikanju.</text>
+<rect x="52" y="578" width="654" height="386" rx="24" fill="#1c2230"/>
+<rect x="53" y="579" width="652" height="384" rx="23" fill="#131925"/>
+<rect x="80" y="608" width="8" height="36" rx="4" fill="#79DAD2"/>
+<text x="103" y="635" font-family="Segoe UI,Arial,sans-serif" font-size="30" fill="#f0eef7">Vice City</text>
+<text x="80" y="679" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#a4adbf">Turkizna, pastelno rožnata in lila</text>
+<rect x="80" y="709" width="62" height="151" rx="10" fill="#72b8be"/>
+<rect x="80" y="815" width="62" height="45" rx="10" fill="#4d9fa6"/>
+<rect x="80" y="815" width="62" height="12" rx="0" fill="#4d9fa6"/>
+<text x="81" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#72B8BE</text>
+<rect x="154" y="709" width="62" height="151" rx="10" fill="#91c9ca"/>
+<rect x="154" y="815" width="62" height="45" rx="10" fill="#68b5b6"/>
+<rect x="154" y="815" width="62" height="12" rx="0" fill="#68b5b6"/>
+<text x="155" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#91C9CA</text>
+<rect x="228" y="709" width="62" height="151" rx="10" fill="#be84af"/>
+<rect x="228" y="815" width="62" height="45" rx="10" fill="#a95c95"/>
+<rect x="228" y="815" width="62" height="12" rx="0" fill="#a95c95"/>
+<text x="229" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#BE84AF</text>
+<rect x="302" y="709" width="62" height="151" rx="10" fill="#d49ebb"/>
+<rect x="302" y="815" width="62" height="45" rx="10" fill="#c1749d"/>
+<rect x="302" y="815" width="62" height="12" rx="0" fill="#c1749d"/>
+<text x="303" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#D49EBB</text>
+<rect x="376" y="709" width="62" height="151" rx="10" fill="#9298ce"/>
+<rect x="376" y="815" width="62" height="45" rx="10" fill="#6870bb"/>
+<rect x="376" y="815" width="62" height="12" rx="0" fill="#6870bb"/>
+<text x="377" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#9298CE</text>
+<rect x="450" y="709" width="62" height="151" rx="10" fill="#c2b0d8"/>
+<rect x="450" y="815" width="62" height="45" rx="10" fill="#a287c4"/>
+<rect x="450" y="815" width="62" height="12" rx="0" fill="#a287c4"/>
+<text x="451" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#C2B0D8</text>
+<rect x="524" y="709" width="62" height="151" rx="10" fill="#80a9c6"/>
+<rect x="524" y="815" width="62" height="45" rx="10" fill="#568cb3"/>
+<rect x="524" y="815" width="62" height="12" rx="0" fill="#568cb3"/>
+<text x="525" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#80A9C6</text>
+<rect x="598" y="709" width="62" height="151" rx="10" fill="#dfb8cb"/>
+<rect x="598" y="815" width="62" height="45" rx="10" fill="#cc8eac"/>
+<rect x="598" y="815" width="62" height="12" rx="0" fill="#cc8eac"/>
+<text x="599" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#DFB8CB</text>
+<text x="80" y="934" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#8e98ab">ID stavbe → stalna barva; brez spreminjanja pri premikanju.</text>
+<rect x="734" y="578" width="654" height="386" rx="24" fill="#1c2230"/>
+<rect x="735" y="579" width="652" height="384" rx="23" fill="#131925"/>
+<rect x="762" y="608" width="8" height="36" rx="4" fill="#CAD0D8"/>
+<text x="785" y="635" font-family="Segoe UI,Arial,sans-serif" font-size="30" fill="#f0eef7">Monochrome</text>
+<text x="762" y="679" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#a4adbf">Mirna lestvica grafita in srebrne</text>
+<rect x="762" y="709" width="62" height="151" rx="10" fill="#9096a0"/>
+<rect x="762" y="815" width="62" height="45" rx="10" fill="#707783"/>
+<rect x="762" y="815" width="62" height="12" rx="0" fill="#707783"/>
+<text x="763" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#9096A0</text>
+<rect x="836" y="709" width="62" height="151" rx="10" fill="#adb3bc"/>
+<rect x="836" y="815" width="62" height="45" rx="10" fill="#8b94a0"/>
+<rect x="836" y="815" width="62" height="12" rx="0" fill="#8b94a0"/>
+<text x="837" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#ADB3BC</text>
+<rect x="910" y="709" width="62" height="151" rx="10" fill="#7e8792"/>
+<rect x="910" y="815" width="62" height="45" rx="10" fill="#616972"/>
+<rect x="910" y="815" width="62" height="12" rx="0" fill="#616972"/>
+<text x="911" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#7E8792</text>
+<rect x="984" y="709" width="62" height="151" rx="10" fill="#bbc0c7"/>
+<rect x="984" y="815" width="62" height="45" rx="10" fill="#99a1ab"/>
+<rect x="984" y="815" width="62" height="12" rx="0" fill="#99a1ab"/>
+<text x="985" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#BBC0C7</text>
+<rect x="1058" y="709" width="62" height="151" rx="10" fill="#9da5ae"/>
+<rect x="1058" y="815" width="62" height="45" rx="10" fill="#7b8692"/>
+<rect x="1058" y="815" width="62" height="12" rx="0" fill="#7b8692"/>
+<text x="1059" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#9DA5AE</text>
+<rect x="1132" y="709" width="62" height="151" rx="10" fill="#cbd0d5"/>
+<rect x="1132" y="815" width="62" height="45" rx="10" fill="#a9b1ba"/>
+<rect x="1132" y="815" width="62" height="12" rx="0" fill="#a9b1ba"/>
+<text x="1133" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#CBD0D5</text>
+<rect x="1206" y="709" width="62" height="151" rx="10" fill="#86909c"/>
+<rect x="1206" y="815" width="62" height="45" rx="10" fill="#67717e"/>
+<rect x="1206" y="815" width="62" height="12" rx="0" fill="#67717e"/>
+<text x="1207" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#86909C</text>
+<rect x="1280" y="709" width="62" height="151" rx="10" fill="#a6acb5"/>
+<rect x="1280" y="815" width="62" height="45" rx="10" fill="#858d99"/>
+<rect x="1280" y="815" width="62" height="12" rx="0" fill="#858d99"/>
+<text x="1281" y="887" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#cbd2e0">#A6ACB5</text>
+<text x="762" y="934" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#8e98ab">ID stavbe → stalna barva; brez spreminjanja pri premikanju.</text>
+<text x="52" y="1042" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#a4adbf">Izvoz iz appearance.dart · Barva karakterja ostane ločena od teme.</text>
+</svg>

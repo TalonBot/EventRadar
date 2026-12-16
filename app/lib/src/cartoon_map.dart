@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -8,6 +9,7 @@ import 'package:latlong2/latlong.dart' as geo;
 import 'package:maplibre_gl/maplibre_gl.dart' as ml;
 
 import 'appearance.dart';
+import 'building_units.dart';
 import 'cartoon_style.dart';
 import 'visuals.dart';
 
@@ -147,6 +149,11 @@ class _CartoonMapState extends State<CartoonMap> {
   bool _timedOut = false;
   int _revision = 0;
   late String _styleString;
+  final _buildingUnits = BuildingUnitIndex();
+  final _appliedUnits = <String, int>{};
+  bool _syncingUnits = false;
+  bool _unitsAgain = false;
+  int _styleGeneration = 0;
 
   @override
   void initState() {
@@ -188,9 +195,19 @@ class _CartoonMapState extends State<CartoonMap> {
   }
 
   void _rebuildStyle() {
+    _styleGeneration++;
     _styleString = jsonEncode(
       buildCartoonStyle(palette: widget.palette, tileJson: _source),
     );
+  }
+
+  @override
+  void reassemble() {
+    super.reassemble();
+    if (_source != null) {
+      _styleLoaded = false;
+      _rebuildStyle();
+    }
   }
 
   @override
@@ -221,10 +238,66 @@ class _CartoonMapState extends State<CartoonMap> {
   Future<void> _onStyleLoaded() async {
     if (!mounted) return;
     _styleLoaded = true;
+    _appliedUnits.clear();
     await _syncLocation();
   }
 
+  Future<void> _syncBuildingUnits() async {
+    final native = _native;
+    if (!mounted || !_styleLoaded || native == null) return;
+    if ((native.cameraPosition?.zoom ?? 0) < 13) return;
+    if (_syncingUnits) {
+      _unitsAgain = true;
+      return;
+    }
+    _syncingUnits = true;
+    final generation = _styleGeneration;
+    try {
+      final features = await native.querySourceFeatures(
+        cartoonSourceId,
+        'building',
+        null,
+      );
+      if (!mounted || generation != _styleGeneration) return;
+      final units = await compute(resolveBuildingUnitBatch, (
+        features,
+        _buildingUnits.owners,
+      ));
+      if (!mounted || generation != _styleGeneration) return;
+      _buildingUnits.remember(units);
+      if (_appliedUnits.isEmpty) {
+        final grouped = units.entries
+            .where((entry) => entry.key != entry.value.toString())
+            .length;
+        debugPrint(
+          'Building identities: ${units.length} parts; $grouped use shared outlines.',
+        );
+      }
+      for (final unit in units.entries) {
+        if (!mounted || generation != _styleGeneration || !_styleLoaded) return;
+        if (_appliedUnits[unit.key] == unit.value) continue;
+        if (unit.key == unit.value.toString()) {
+          _appliedUnits[unit.key] = unit.value;
+          continue;
+        }
+        await native.setFeatureState(cartoonSourceId, unit.key, {
+          'building-unit': unit.value,
+        }, sourceLayer: 'building');
+        _appliedUnits[unit.key] = unit.value;
+      }
+    } on PlatformException catch (error) {
+      debugPrint('Building identity synchronization: ${error.code}');
+    } finally {
+      _syncingUnits = false;
+      if (_unitsAgain && mounted) {
+        _unitsAgain = false;
+        unawaited(_syncBuildingUnits());
+      }
+    }
+  }
+
   void _onRendered() {
+    unawaited(_syncBuildingUnits());
     if (!mounted || !_styleLoaded || _rendered) return;
     _watchdog?.cancel();
     setState(() {

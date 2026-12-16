@@ -18,3 +18,7 @@
 - Tilnova potrditev: še ni podana. To ni preizkus aplikacije EventRadar, saj še ni implementirana.
 
 Nove preglede dodajava z zaporednimi ID-ji `UI-001`, `UI-002` itd. Posamezen zapis ustvariva iz [predloge](predloga-pregleda.md).
+
+## UI-004 — palete in enotne stavbe
+
+Čaka na Tilnov vizualni preizkus. [Popravek, dokazi in scenarij](UI-004-palete-in-stavbe.md). Uspešni avtomatizirani testi niso potrditev izgleda.

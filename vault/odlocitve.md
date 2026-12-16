@@ -47,3 +47,10 @@ Dogovorjeno 16. 12. 2026:
 
 - Natančna tipografija, razmiki in končna podoba izvedenih komponent še potrebujejo uporabniški pregled.
 - Neposreden laso čez živo aplikacijo bi zahteval dodatno razvojno orodje; za začetek uporabljava označevanje posnetkov.
+
+## Palete in celotna stavba — UI-004
+
+- Tilen zahteva Glass Purple, Sunset, Vice City in preprosto Monochrome paleto. Vsaka nova paleta vsebuje osem umirjenih materialov stavb, strehe so temnejši odtenki iste barve.
+- Barvna enota je celotna stavba, ne posamezen podatkovni del. Deli pod skupnim obrisom delijo ključ; sosednjih hiš ne združujemo zaradi dotika. Ob manjkajočem obrisu ostane omejitev podatkov.
+- Tilen je ponudil ročno preverjanje streh in s tipko Escape ustavil računalniško upravljanje emulatorja. Nadaljnji vizualni pregled opravi sam; agent v tem koraku ne upravlja emulatorja prek računalniškega vmesnika.
+- [UI-004](UI-004-palete-in-stavbe.md) in [barvni kolaz](palete/README.md) čakata na potrditev; brez združitve v main.

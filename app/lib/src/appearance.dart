@@ -1,62 +1,131 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum RadarThemeId { violet, ocean, rose, sunset }
+enum RadarThemeId { violet, sunset, viceCity, monochrome, ocean, rose }
 
-/// A theme is a set of semantic tokens shared by Flutter and the map renderer.
+/// Shared, deliberately restrained material palettes. Character identity is separate.
 @immutable
 class RadarPalette extends ThemeExtension<RadarPalette> {
   const RadarPalette(this.id);
   final RadarThemeId id;
   String get label => switch (id) {
-    RadarThemeId.violet => 'Vijolična',
+    RadarThemeId.violet => 'Glass Purple',
+    RadarThemeId.sunset => 'Sunset',
+    RadarThemeId.viceCity => 'Vice City',
+    RadarThemeId.monochrome => 'Monochrome',
     RadarThemeId.ocean => 'Ocean',
     RadarThemeId.rose => 'Rožnata',
-    RadarThemeId.sunset => 'Sončni zahod',
   };
   Color get accent => switch (id) {
-    RadarThemeId.violet => const Color(0xFFA878FF),
+    RadarThemeId.violet => const Color(0xFFB39BE8),
+    RadarThemeId.sunset => const Color(0xFFFFB08E),
+    RadarThemeId.viceCity => const Color(0xFF79DAD2),
+    RadarThemeId.monochrome => const Color(0xFFCAD0D8),
     RadarThemeId.ocean => const Color(0xFF53D9E7),
     RadarThemeId.rose => const Color(0xFFFF82BC),
-    RadarThemeId.sunset => const Color(0xFFFFB972),
   };
-  Color get background =>
-      Color.alphaBlend(accent.withValues(alpha: .025), const Color(0xFF080B14));
-  Color get surface =>
-      Color.alphaBlend(accent.withValues(alpha: .06), const Color(0xFF111623));
-  Color get raised =>
-      Color.alphaBlend(accent.withValues(alpha: .12), const Color(0xFF151B2A));
-  Color get line =>
-      Color.alphaBlend(accent.withValues(alpha: .20), const Color(0xFF252A39));
-  Color get muted =>
-      Color.alphaBlend(accent.withValues(alpha: .12), const Color(0xFFA7ACBD));
+  Color get background => id == RadarThemeId.monochrome
+      ? const Color(0xFF0D0F12)
+      : Color.alphaBlend(
+          accent.withValues(alpha: .025),
+          const Color(0xFF080B14),
+        );
+  Color get surface => id == RadarThemeId.monochrome
+      ? const Color(0xFF191C21)
+      : Color.alphaBlend(
+          accent.withValues(alpha: .06),
+          const Color(0xFF111623),
+        );
+  Color get raised => id == RadarThemeId.monochrome
+      ? const Color(0xFF24282E)
+      : Color.alphaBlend(
+          accent.withValues(alpha: .12),
+          const Color(0xFF151B2A),
+        );
+  Color get line => id == RadarThemeId.monochrome
+      ? const Color(0xFF3B4149)
+      : Color.alphaBlend(
+          accent.withValues(alpha: .20),
+          const Color(0xFF252A39),
+        );
+  Color get muted => id == RadarThemeId.monochrome
+      ? const Color(0xFFA8AEB7)
+      : Color.alphaBlend(
+          accent.withValues(alpha: .12),
+          const Color(0xFFA7ACBD),
+        );
   Color get glow => Color.alphaBlend(accent.withValues(alpha: .16), background);
   String get mapGround => switch (id) {
     RadarThemeId.violet => '#24243f',
+    RadarThemeId.sunset => '#252139',
+    RadarThemeId.viceCity => '#22293f',
+    RadarThemeId.monochrome => '#30343a',
     RadarThemeId.ocean => '#173539',
     RadarThemeId.rose => '#38263b',
-    RadarThemeId.sunset => '#39303b',
   };
   String get mapPark => switch (id) {
-    RadarThemeId.violet => '#426253',
+    RadarThemeId.violet => '#43575b',
+    RadarThemeId.sunset => '#555f59',
+    RadarThemeId.viceCity => '#3f6863',
+    RadarThemeId.monochrome => '#454b52',
     RadarThemeId.ocean => '#347369',
     RadarThemeId.rose => '#586b57',
-    RadarThemeId.sunset => '#65734b',
   };
   String get mapWater => switch (id) {
-    RadarThemeId.violet => '#367e9b',
+    RadarThemeId.violet => '#455d83',
+    RadarThemeId.sunset => '#414e78',
+    RadarThemeId.viceCity => '#347b99',
+    RadarThemeId.monochrome => '#59626c',
     RadarThemeId.ocean => '#267c9c',
     RadarThemeId.rose => '#5d72a9',
-    RadarThemeId.sunset => '#687da4',
+  };
+  String get mapLight => switch (id) {
+    RadarThemeId.violet => '#f1ecff',
+    RadarThemeId.sunset => '#fff0e3',
+    RadarThemeId.viceCity => '#e9ffff',
+    RadarThemeId.monochrome => '#ffffff',
+    _ => '#f4f3f5',
   };
   List<String> get buildingWalls => switch (id) {
     RadarThemeId.violet => [
-      '#a390d7',
-      '#6988b5',
-      '#cb8fbd',
-      '#699eaa',
-      '#b69fbf',
-      '#b89c7e',
+      '#8e80b6',
+      '#a496c6',
+      '#827db3',
+      '#b5a2c8',
+      '#7794b8',
+      '#99a6ca',
+      '#c0a2bb',
+      '#958ab5',
+    ],
+    RadarThemeId.sunset => [
+      '#b46a88',
+      '#d59091',
+      '#d8a07f',
+      '#bc7972',
+      '#a47a9f',
+      '#7e7fa8',
+      '#deb38d',
+      '#9c6f8c',
+    ],
+    RadarThemeId.viceCity => [
+      '#72b8be',
+      '#91c9ca',
+      '#be84af',
+      '#d49ebb',
+      '#9298ce',
+      '#c2b0d8',
+      '#80a9c6',
+      '#dfb8cb',
+    ],
+    RadarThemeId.monochrome => [
+      '#9096a0',
+      '#adb3bc',
+      '#7e8792',
+      '#bbc0c7',
+      '#9da5ae',
+      '#cbd0d5',
+      '#86909c',
+      '#a6acb5',
     ],
     RadarThemeId.ocean => [
       '#6fb9c0',
@@ -74,49 +143,18 @@ class RadarPalette extends ThemeExtension<RadarPalette> {
       '#bb8d9f',
       '#bdabd1',
     ],
-    RadarThemeId.sunset => [
-      '#dcaa82',
-      '#bd8898',
-      '#d7bd93',
-      '#9c98bd',
-      '#bda68b',
-      '#a8b7a3',
-    ],
   };
-  List<String> get buildingRoofs => switch (id) {
-    RadarThemeId.violet => [
-      '#706499',
-      '#456181',
-      '#93658a',
-      '#467581',
-      '#82748e',
-      '#806e65',
-    ],
-    RadarThemeId.ocean => [
-      '#4b8c94',
-      '#536c91',
-      '#699680',
-      '#58768e',
-      '#99735f',
-      '#62868f',
-    ],
-    RadarThemeId.rose => [
-      '#965d8e',
-      '#755e93',
-      '#a07576',
-      '#5e7b90',
-      '#875c79',
-      '#8e7ba0',
-    ],
-    RadarThemeId.sunset => [
-      '#a67a60',
-      '#88596e',
-      '#a18c69',
-      '#6c6388',
-      '#8d7964',
-      '#778569',
-    ],
-  };
+  List<String> get buildingRoofs => buildingWalls
+      .map((hex) {
+        final material = HSLColor.fromColor(
+          Color(int.parse('ff${hex.substring(1)}', radix: 16)),
+        );
+        final roof = material
+            .withLightness((material.lightness - .12).clamp(.15, .8))
+            .toColor();
+        return '#${(roof.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+      })
+      .toList(growable: false);
   @override
   RadarPalette copyWith({RadarThemeId? id}) => RadarPalette(id ?? this.id);
   @override
@@ -219,6 +257,10 @@ void showThemePicker(BuildContext context) {
   showModalBottomSheet<void>(
     context: context,
     backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    constraints: BoxConstraints(
+      maxHeight: MediaQuery.sizeOf(context).height * .86,
+    ),
     builder: (sheetContext) => ListenableBuilder(
       listenable: store,
       builder: (context, _) => Theme(
@@ -262,6 +304,31 @@ void showThemePicker(BuildContext context) {
                             backgroundColor: RadarPalette(id).accent,
                           ),
                           title: Text(RadarPalette(id).label),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 7),
+                            child: Wrap(
+                              spacing: 3,
+                              runSpacing: 3,
+                              children: [
+                                for (final hex in RadarPalette(
+                                  id,
+                                ).buildingWalls)
+                                  Container(
+                                    width: 14,
+                                    height: 7,
+                                    decoration: BoxDecoration(
+                                      color: Color(
+                                        int.parse(
+                                          'ff${hex.substring(1)}',
+                                          radix: 16,
+                                        ),
+                                      ),
+                                      borderRadius: BorderRadius.circular(3),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                           trailing: store.selected == id
                               ? Icon(
                                   Icons.check_circle_rounded,

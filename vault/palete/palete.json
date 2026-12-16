@@ -1,0 +1,106 @@
+[
+  {
+    "id": "violet",
+    "name": "Glass Purple",
+    "description": "Lavanda, dimno modra in mehka sliva",
+    "accent": "#B39BE8",
+    "walls": [
+      "#8e80b6",
+      "#a496c6",
+      "#827db3",
+      "#b5a2c8",
+      "#7794b8",
+      "#99a6ca",
+      "#c0a2bb",
+      "#958ab5"
+    ],
+    "roofs": [
+      "#6c5b9e",
+      "#826eb0",
+      "#5f5a99",
+      "#967cb1",
+      "#53759f",
+      "#7183b5",
+      "#a77ea0",
+      "#73659d"
+    ]
+  },
+  {
+    "id": "sunset",
+    "name": "Sunset",
+    "description": "Marelica, korala in večerna vijolična",
+    "accent": "#FFB08E",
+    "walls": [
+      "#b46a88",
+      "#d59091",
+      "#d8a07f",
+      "#bc7972",
+      "#a47a9f",
+      "#7e7fa8",
+      "#deb38d",
+      "#9c6f8c"
+    ],
+    "roofs": [
+      "#964b69",
+      "#c46465",
+      "#ca7d50",
+      "#a3564e",
+      "#855b80",
+      "#5e5f8b",
+      "#d0935e",
+      "#7a546c"
+    ]
+  },
+  {
+    "id": "viceCity",
+    "name": "Vice City",
+    "description": "Turkizna, pastelno rožnata in lila",
+    "accent": "#79DAD2",
+    "walls": [
+      "#72b8be",
+      "#91c9ca",
+      "#be84af",
+      "#d49ebb",
+      "#9298ce",
+      "#c2b0d8",
+      "#80a9c6",
+      "#dfb8cb"
+    ],
+    "roofs": [
+      "#4d9fa6",
+      "#68b5b6",
+      "#a95c95",
+      "#c1749d",
+      "#6870bb",
+      "#a287c4",
+      "#568cb3",
+      "#cc8eac"
+    ]
+  },
+  {
+    "id": "monochrome",
+    "name": "Monochrome",
+    "description": "Mirna lestvica grafita in srebrne",
+    "accent": "#CAD0D8",
+    "walls": [
+      "#9096a0",
+      "#adb3bc",
+      "#7e8792",
+      "#bbc0c7",
+      "#9da5ae",
+      "#cbd0d5",
+      "#86909c",
+      "#a6acb5"
+    ],
+    "roofs": [
+      "#707783",
+      "#8b94a0",
+      "#616972",
+      "#99a1ab",
+      "#7b8692",
+      "#a9b1ba",
+      "#67717e",
+      "#858d99"
+    ]
+  }
+]

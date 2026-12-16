@@ -241,12 +241,22 @@ class RadarHero extends StatelessWidget {
         Positioned(
           top: 28,
           right: 51,
-          child: _OrbitBadge(Icons.music_note_rounded, RadarColors.pink),
+          child: _OrbitBadge(
+            Icons.music_note_rounded,
+            context.palette.id == RadarThemeId.monochrome
+                ? context.palette.accent
+                : RadarColors.pink,
+          ),
         ),
         Positioned(
           left: 42,
           bottom: 36,
-          child: _OrbitBadge(Icons.near_me_rounded, RadarColors.blue),
+          child: _OrbitBadge(
+            Icons.near_me_rounded,
+            context.palette.id == RadarThemeId.monochrome
+                ? context.palette.accent
+                : RadarColors.blue,
+          ),
         ),
         Positioned(
           top: 37,

@@ -102,6 +102,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('username')), 'Tilen');
     await tester.tap(find.byKey(const Key('theme-picker')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('theme-ocean')));
     await tester.tap(find.byKey(const Key('theme-ocean')));
     await tester.pumpAndSettle();
     expect(appearance.selected, RadarThemeId.ocean);

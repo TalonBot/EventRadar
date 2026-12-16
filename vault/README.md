@@ -22,3 +22,7 @@ Samostojen Markdown vault v repozitoriju EventRadar, ločen od Obsidiana za Robl
 5. Šele po uporabnikovi potrditvi označiva pregled kot potrjen in ugotovitev dodava med dobro/slabo. Predlogi do takrat ostanejo predlogi.
 
 Stanja: **predlog → v delu → čaka na uporabniški preizkus → potrjeno / zavrnjeno**. Uspešen tehnični test sam po sebi ni vizualna potrditev.
+
+## Trenutni pregled
+
+[UI-004: enotne stavbe in palete](UI-004-palete-in-stavbe.md) — čaka na Tilna. [Kolaz štirih palet](palete/README.md).

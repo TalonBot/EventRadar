@@ -16,3 +16,6 @@
 - Videz aplikacije in zemljevida izhaja iz skupnih semantičnih žetonov v `appearance.dart`. Nove barve, površine in materiali naj uporabljajo izbrano paleto. Uporabnikova tema se shrani; barva karakterja in lokacijske pike je ločena identiteta ter se pri menjavi teme ne spremeni. Slog stavb podpira več višinskih razredov in barv; ne predstavljaj višinskega razreda kot dejanske namembnosti stavbe.
 - Izvajaj obstoječa preverjanja z `python scripts/check_project.py`; z uvedbo izvedbene kode dodaj smiselna preverjanja za dejanski obseg spremembe.
 - V repozitorij ne dodajaj poverilnic, lokalnih SDK-jev, emulatorjev ali namestitvenih datotek.
+
+- Barvo dodeljuj celotni stavbi: podatkovni deli pod skupnim obrisom uporabljajo isti materialni ključ. Zgolj dotik sosednjih hiš ni dokaz iste stavbe. Kjer skupni obris manjka, omejitev jasno navedi. Streha naj izhaja iz iste družine barve kot fasada.
+- Zahtevane palete: Glass Purple, Sunset, Vice City in Monochrome; Ocean/Rožnata ostaneta združljivi s shranjenimi nastavitvami. Kolaz in strojni izvoz v `vault/palete/` izhajata iz dejanskih žetonov aplikacije. Višinski odmiki zemljevida so v metrih.
