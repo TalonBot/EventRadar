@@ -3,6 +3,7 @@
 - Pred zagonom ali gradnjo na novem računalniku preberi [zagon in gradnjo](dokumentacija/zagon-in-gradnja.md). Skupni `app/auth.shared.json` vsebuje odobrena javna podatka projekta; `app/auth.local.json` ostaja prezrt za lokalne prilagoditve. Konfiguracijo pri `flutter run` in `flutter build` vgradi z `--dart-define-from-file=auth.shared.json` iz `app/`. Siv gumb Google najprej preveri kot manjkajočo/neveljavno konfiguracijo. Uspešna gradnja brez konfiguracije ni potrditev prijave.
 
 - Delaj na vsebinskih vejah s predpono `codex/`; ne spreminjaj neposredno `main`.
+- Trenutni cilj na uporabnikovo zahtevo 18. 12. 2026: neposredni razvojni HTTPS zajem Mariborinfo, kumulativni časovni razpon, podatki dogodka v spodnji kartici in označena testna lokacija. Glej [izvedbo in omejitve](dokumentacija/mariborinfo-zajem.md). Oddaljena baza se s tem korakom ne spreminja; uporabniški pregled še čaka.
 - Za vsak nov razvojni cilj ustvari vsebinsko vejo iz posodobljenega `main`.
 - Vsak commit naj ima jedrnat slovenski opis: `add: dodano ...`, `fix: popravljeno ...`, `docs: opisano ...`, `chore: pripravljeno ...` ali `refactor: poenostavljeno ...`. Ob commitu uporabniku sporoči oznako in opis.
 - Spremembe združimo šele, ko funkcionalnost deluje, ustrezna preverjanja uspejo in Tilen potrdi uporabniški preizkus. Vizualni pregled asistenta ne nadomesti njegove potrditve. Ne združuj samodejno.

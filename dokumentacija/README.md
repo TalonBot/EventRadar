@@ -12,6 +12,8 @@ Mockup je izvoz slike iz obstoječega Wordovega dokumenta. Dogodki in datumi so 
 
 ## Dopolnitve za mejnik
 
+- [Dejanski Mariborinfo zajem, časovni drsnik in testna lokacija](mariborinfo-zajem.md)
+
 - [Zagon, gradnja in diagnostika prijave za sodelavce in agente](zagon-in-gradnja.md)
 
 - [Načrt dela in odgovornosti](nacrt-dela.md)

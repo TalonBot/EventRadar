@@ -6,11 +6,14 @@ EventRadar razvijava kot mobilno aplikacijo za odkrivanje dogodkov v Sloveniji p
 
 ## Stanje projekta
 
+Razvojna različica na tej veji vključuje [dejanski HTTPS zajem Mariborinfo, kumulativni časovni drsnik in testno lokacijo](dokumentacija/mariborinfo-zajem.md). Običajni zagon po prijavi uporabi živi vir; ne potrebuje zasebne datoteke z dogodki.
+
+
 **Prvi zagon na drugem računalniku:** [zagon, gradnja APK-ja in diagnostika Google prijave za sodelavce ter agente](dokumentacija/zagon-in-gradnja.md). Siv gumb »Nadaljuj z Googlom« najprej preveri z lokalno konfiguracijo Supabase: skupni `app/auth.shared.json` je v Gitu, pri `flutter run` in `flutter build` ga moraš podati z `--dart-define-from-file=auth.shared.json` iz mape `app/`.
 
 EventRadar za Android vključuje prijavo Supabase Auth, stiliziran 3D zemljevid z lokacijo naprave, karakter in šest barvnih tem. Google prijavo in vrnitev na zemljevid je uporabnik potrdil v emulatorju. E-poštni tok in obnova gesla še potrebujeta živ preizkus.
 
-Lokalni prototip dogodkov vključuje razčlenjevanje shranjenega HTML-ja, normalizacijo, dry-run, migracijo kataloga in Flutter predogled. Predogled prikazuje seznam, podrobnosti in izvorne povezave; na zemljevid postavi samo dogodke s preverjenimi koordinatami. V emulatorju je bilo preverjenih vseh 10 dejanskih dogodkov iz zasebnega vzorca Mariborinfo, ki je ostal zunaj Gita. Privzeti razvojni predogled uporablja sintetične podatke. [Uvoznik](importer/README.md), [migracija](supabase/README.md), [Flutter predogled](app/README.md), [preizkus vira](dokumentacija/mariborinfo-preizkus.md).
+Lokalni prototip dogodkov vključuje razčlenjevanje shranjenega HTML-ja, normalizacijo, dry-run, migracijo kataloga in Flutter predogled. Predogled prikazuje seznam, podrobnosti in izvorne povezave; na zemljevid postavi samo dogodke s preverjenimi koordinatami. V emulatorju je bilo preverjenih vseh 10 dejanskih dogodkov iz zasebnega vzorca Mariborinfo, ki je ostal zunaj Gita. Ta starejši prototip je ohranjen; novi predogled uporablja živi Mariborinfo vir, sintetični je izbiren. [Uvoznik](importer/README.md), [migracija](supabase/README.md), [Flutter predogled](app/README.md), [preizkus vira](dokumentacija/mariborinfo-preizkus.md).
 
 Oddaljena migracija čaka na potrditev. Redni uvoz in javni prikaz podatkov Mariborinfo čakata na dovoljenje vira.
 

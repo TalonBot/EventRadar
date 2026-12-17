@@ -3,11 +3,12 @@ import 'package:latlong2/latlong.dart';
 
 import 'appearance.dart';
 import 'events.dart';
+import 'event_time.dart';
 
 String eventDate(BuildContext context, DateTime value) {
-  final local = value.toLocal();
+  final local = venueTime(value);
   final format = MaterialLocalizations.of(context);
-  return '${format.formatShortDate(local)} · ${format.formatTimeOfDay(TimeOfDay.fromDateTime(local), alwaysUse24HourFormat: true)}';
+  return '${local.day}. ${local.month}. ${local.year} · ${format.formatTimeOfDay(TimeOfDay.fromDateTime(local), alwaysUse24HourFormat: true)}';
 }
 
 class EventListSheet extends StatefulWidget {

@@ -16,6 +16,7 @@ class RadarEvent {
     this.category,
     this.point,
     this.sourceUrl,
+    this.coordinateSource,
     this.isSample = false,
   });
 
@@ -45,6 +46,7 @@ class RadarEvent {
       sourceUrl: url != null && url.scheme == 'https' && url.host.isNotEmpty
           ? url
           : null,
+      coordinateSource: row['coordinate_source'] as String?,
     );
   }
 
@@ -59,7 +61,22 @@ class RadarEvent {
   final String? category;
   final LatLng? point;
   final Uri? sourceUrl;
+  final String? coordinateSource;
   final bool isSample;
+
+  Map<String, dynamic> toRow() => {
+    'id': id,
+    'title': title,
+    'starts_at': startsAt.toIso8601String(),
+    'venue': venue,
+    'address': address,
+    'city': city,
+    'category': category,
+    'latitude': point?.latitude,
+    'longitude': point?.longitude,
+    'coordinate_source': coordinateSource,
+    'source_url': sourceUrl?.toString(),
+  };
 }
 
 abstract interface class EventRepository {

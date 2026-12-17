@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/appearance.dart';
 import 'src/events.dart';
+import 'src/mariborinfo_repository.dart';
 import 'src/location_source.dart';
 import 'src/map_screen.dart';
 
@@ -16,7 +17,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   const encoded = String.fromEnvironment('EVENTRADAR_PREVIEW_EVENTS');
   final repository = encoded.isEmpty
-      ? const SampleEventRepository()
+      ? (const bool.fromEnvironment('EVENTRADAR_SAMPLE_EVENTS')
+            ? const SampleEventRepository()
+            : MariborinfoEventRepository())
       : _LocalPreviewRepository(encoded);
   final appearance = AppearanceStore(await SharedPreferences.getInstance());
   runApp(

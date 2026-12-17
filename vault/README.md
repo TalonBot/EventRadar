@@ -32,3 +32,5 @@ Stanja: **predlog → v delu → čaka na uporabniški preizkus → potrjeno / z
 [UI-006: prava prijava](UI-006-prava-prijava.md) — aktualni cilj avtentikacije in pregled novega zaslona.
 
 [UI-007: sintetični dogodki na 3D zemljevidu](UI-007-sinteticni-dogodki.md) — čaka na uporabniški preizkus.
+
+[UI-008: resnični dogodki Mariborinfo, kumulativni čas in testna lokacija](UI-008-maribor-cas-in-lokacija.md) — čaka na uporabniški preizkus.

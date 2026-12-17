@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -11,6 +13,10 @@ import 'appearance.dart';
 import 'cartoon_map.dart';
 import 'event_sheets.dart';
 import 'events.dart';
+import 'event_time.dart';
+import 'event_timeline.dart';
+import 'mariborinfo_repository.dart';
+import 'test_location_sheet.dart';
 
 class RadarMapScreen extends StatefulWidget {
   const RadarMapScreen({
@@ -54,12 +60,116 @@ class _RadarMapScreenState extends State<RadarMapScreen>
   bool _eventsFailed = false;
   bool _viewingMaribor = false;
   bool _showingEventSheet = false;
+  RadarEvent? _selectedEvent;
+  int _horizonDays = 14;
+  DateTime _now = DateTime.now();
+  Timer? _clock;
+  LatLng? _testPoint;
+  String? _testLabel;
+  int _locationGeneration = 0;
+  List<RadarEvent> get _visibleEvents =>
+      eventsThroughDay(_events, _now, _horizonDays);
+  String? get _sourceNote {
+    final repo = widget.eventRepository;
+    if (repo is! MariborinfoEventRepository) return null;
+    final fetched = repo.fetchedAt;
+    return [
+      if (repo.stale) 'Brez povezave · shranjeni podatki',
+      if (fetched != null) 'Preverjeno ${eventDate(context, fetched)}',
+      if (repo.incomplete) 'Omejen zajem: prve 4 strani, koledar ni popoln.',
+      if (repo.detailFailures > 0)
+        'Nekateri termini so iz vidne ure koledarja.',
+    ].join(' · ');
+  }
+
+  void _clearEvent() {
+    if (_selectedEvent != null) setState(() => _selectedEvent = null);
+  }
+
+  void _setDays(int value) => setState(() {
+    _horizonDays = value;
+    if (!_visibleEvents.any((e) => e.id == _selectedEvent?.id)) {
+      _selectedEvent = null;
+    }
+  });
+  void _setTestPoint(LatLng? point, [String? label]) {
+    _locationGeneration++;
+    _positionSubscription?.cancel();
+    _positionSubscription = null;
+    setState(() {
+      _testPoint = point;
+      _testLabel = label;
+      _locating = false;
+      _followUser = point != null;
+      _viewingMaribor = point == mariborCenter;
+      _location = point == null
+          ? const RadarLocation(LocationState.needsPermission)
+          : RadarLocation(LocationState.ready, point);
+    });
+    if (point != null) {
+      _map.centerOn(point);
+    } else {
+      _locationAction();
+    }
+  }
+
+  Future<void> _testLocationSheet() async {
+    if (!kDebugMode) return;
+    final result = await showModalBottomSheet<TestLocationChoice>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: context.palette.surface,
+      builder: (context) => TestLocationSheet(
+        initial: _testPoint ?? _location.point ?? mariborCenter,
+      ),
+    );
+    if (mounted && result != null) _setTestPoint(result.point, result.label);
+  }
+
+  Future<void> _chooseEvents(List<RadarEvent> events) async {
+    final selected = await showModalBottomSheet<RadarEvent>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: context.palette.surface,
+      builder: (context) => SafeArea(
+        child: SizedBox(
+          height: 320,
+          child: ListView(
+            padding: const EdgeInsets.all(18),
+            children: [
+              const Text(
+                'Dogodki na tem prizorišču',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+              for (final event in events)
+                ListTile(
+                  title: Text(event.title),
+                  subtitle: Text(eventDate(context, event.startsAt)),
+                  onTap: () => Navigator.pop(context, event),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (mounted && selected != null) _showEvent(selected);
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (widget.preview) _showMaribor();
+    if (widget.preview || widget.eventRepository != null) _showMaribor();
+    _clock = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        _now = DateTime.now();
+        if (!_visibleEvents.any((e) => e.id == _selectedEvent?.id)) {
+          _selectedEvent = null;
+        }
+      });
+    });
     _locate();
     _loadEvents();
   }
@@ -73,7 +183,13 @@ class _RadarMapScreenState extends State<RadarMapScreen>
     });
     try {
       final events = await repository.upcoming(after: DateTime.now());
-      if (mounted) setState(() => _events = events);
+      if (mounted) {
+        setState(() {
+          _events = events;
+          _now = DateTime.now();
+          _selectedEvent = null;
+        });
+      }
     } on Exception {
       if (mounted) setState(() => _eventsFailed = true);
     } finally {
@@ -100,7 +216,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
       isScrollControlled: true,
       backgroundColor: context.palette.surface,
       builder: (context) => EventListSheet(
-        events: _events,
+        events: _visibleEvents,
         location: _location.point,
         onMaribor: _showMaribor,
       ),
@@ -116,25 +232,14 @@ class _RadarMapScreenState extends State<RadarMapScreen>
   }
 
   Future<void> _showEvent(RadarEvent event) async {
-    if (_showingEventSheet) return;
-    _showingEventSheet = true;
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      backgroundColor: context.palette.surface,
-      builder: (context) => EventDetailsSheet(
-        event: event,
-        onOpen: (url) => _openLink(url.toString()),
-      ),
-    );
-    _showingEventSheet = false;
+    setState(() => _selectedEvent = event);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _positionSubscription?.cancel();
+    _clock?.cancel();
     _map.dispose();
     super.dispose();
   }
@@ -153,12 +258,13 @@ class _RadarMapScreenState extends State<RadarMapScreen>
   }
 
   Future<void> _locate({bool requestPermission = false}) async {
-    if (_locating) return;
+    if (_locating || _testPoint != null) return;
+    final generation = _locationGeneration;
     setState(() => _locating = true);
     final result = await widget.locationSource.locate(
       requestPermission: requestPermission,
     );
-    if (!mounted) return;
+    if (!mounted || generation != _locationGeneration) return;
     if (!_foreground) {
       setState(() => _locating = false);
       return;
@@ -172,12 +278,19 @@ class _RadarMapScreenState extends State<RadarMapScreen>
     if (result.state == LocationState.ready && _positionSubscription == null) {
       _positionSubscription = widget.locationSource.watch().listen(
         (fix) {
-          if (!mounted) return;
+          if (!mounted ||
+              !_foreground ||
+              _testPoint != null ||
+              generation != _locationGeneration) {
+            return;
+          }
           setState(() => _location = fix);
           if (_followUser && fix.point != null) _map.centerOn(fix.point!);
         },
         onError: (Object error) {
-          if (mounted) {
+          if (mounted &&
+              _testPoint == null &&
+              generation == _locationGeneration) {
             setState(
               () => _location = const RadarLocation(LocationState.unavailable),
             );
@@ -189,6 +302,10 @@ class _RadarMapScreenState extends State<RadarMapScreen>
 
   void _locationAction() {
     _followUser = true;
+    if (_testPoint != null) {
+      _map.centerOn(_testPoint!);
+      return;
+    }
     if (_location.state == LocationState.deniedForever) {
       Geolocator.openAppSettings();
     } else if (_location.state == LocationState.disabled) {
@@ -271,32 +388,6 @@ class _RadarMapScreenState extends State<RadarMapScreen>
   Widget build(BuildContext context) {
     final accent = context.palette.signal;
     final ready = _location.state == LocationState.ready;
-    final (message, action) = switch (_location.state) {
-      LocationState.ready => (
-        'Tvoj signal je na zemljevidu.',
-        'Osveži mojo lokacijo',
-      ),
-      LocationState.needsPermission => (
-        'Dovoli lokacijo in poišči svoj signal.',
-        'Pokaži mojo lokacijo',
-      ),
-      LocationState.denied => (
-        'Lokacija je izključena. Zemljevid lahko še vedno raziskuješ.',
-        'Dovoli lokacijo',
-      ),
-      LocationState.deniedForever => (
-        'Dostop do lokacije omogoči v nastavitvah aplikacije.',
-        'Odpri nastavitve',
-      ),
-      LocationState.disabled => (
-        'Za svoj signal vključi lokacijo naprave.',
-        'Vključi lokacijo',
-      ),
-      LocationState.unavailable => (
-        'Lokacije še ni mogoče določiti. Poskusi znova.',
-        'Poskusi znova',
-      ),
-    };
     return Scaffold(
       body: Stack(
         children: [
@@ -308,8 +399,10 @@ class _RadarMapScreenState extends State<RadarMapScreen>
               locationColor: accent,
               nativeEnabled: widget.loadTiles,
               followLocationOnCreate: _followUser,
-              events: _events,
+              events: _visibleEvents,
               onEventTap: widget.eventRepository == null ? null : _showEvent,
+              onEventGroupTap: _chooseEvents,
+              onMapTap: _clearEvent,
               onUserGesture: () => _followUser = false,
             ),
           ),
@@ -412,9 +505,13 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                             SizedBox(width: 7),
                             Text(
                               _viewingMaribor
-                                  ? 'Maribor'
+                                  ? (_testPoint != null
+                                        ? 'Testna lokacija · $_testLabel'
+                                        : 'Maribor')
                                   : ready
-                                  ? 'Ti si tukaj'
+                                  ? (_testPoint != null
+                                        ? 'Testna lokacija · $_testLabel'
+                                        : 'GPS naprave')
                                   : 'Predogled · Ljubljana',
                               style: TextStyle(
                                 color: context.palette.muted,
@@ -464,9 +561,20 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                 ),
                 Positioned(
                   right: 22,
-                  bottom: 252,
+                  top: 220,
                   child: Column(
                     children: [
+                      if (kDebugMode) ...[
+                        RoundControl(
+                          icon: Icons.edit_location_alt_outlined,
+                          label: 'Testna lokacija',
+                          color: _testPoint == null
+                              ? context.palette.muted
+                              : accent,
+                          onPressed: _testLocationSheet,
+                        ),
+                        const SizedBox(height: 9),
+                      ],
                       if (widget.eventRepository != null) ...[
                         RoundControl(
                           icon: _eventsFailed
@@ -480,24 +588,26 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                         ),
                         const SizedBox(height: 9),
                       ],
-                      RoundControl(
-                        icon: Icons.add_rounded,
-                        label: 'Povečaj zemljevid',
-                        onPressed: () => _zoom(1),
-                      ),
-                      SizedBox(height: 9),
-                      RoundControl(
-                        icon: Icons.remove_rounded,
-                        label: 'Pomanjšaj zemljevid',
-                        onPressed: () => _zoom(-1),
-                      ),
-                      SizedBox(height: 16),
-                      RoundControl(
-                        icon: Icons.my_location_rounded,
-                        label: 'Centriraj mojo lokacijo',
-                        color: accent,
-                        onPressed: _locating ? null : _locationAction,
-                      ),
+                      if (_selectedEvent == null) ...[
+                        RoundControl(
+                          icon: Icons.add_rounded,
+                          label: 'Povečaj zemljevid',
+                          onPressed: () => _zoom(1),
+                        ),
+                        SizedBox(height: 9),
+                        RoundControl(
+                          icon: Icons.remove_rounded,
+                          label: 'Pomanjšaj zemljevid',
+                          onPressed: () => _zoom(-1),
+                        ),
+                        SizedBox(height: 16),
+                        RoundControl(
+                          icon: Icons.my_location_rounded,
+                          label: 'Centriraj mojo lokacijo',
+                          color: accent,
+                          onPressed: _locating ? null : _locationAction,
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -505,69 +615,18 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                   left: 20,
                   right: 20,
                   bottom: 37,
-                  child: GlassPanel(
-                    accent: context.palette.accent,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 48,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: accent.withValues(alpha: .07),
-                                borderRadius: BorderRadius.circular(13),
-                              ),
-                              child: Stickman(size: 36),
-                            ),
-                            SizedBox(width: 13),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    widget.profile?.username ??
-                                        'Lokalni testni dogodki',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  SizedBox(height: 3),
-                                  Text(
-                                    _locating ? 'Iščem tvoj signal …' : message,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      height: 1.5,
-                                      color: context.palette.muted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (ready)
-                              Icon(
-                                Icons.sensors_rounded,
-                                color: accent,
-                                size: 25,
-                              ),
-                          ],
-                        ),
-                        SizedBox(height: 17),
-                        NeonButton(
-                          label: action,
-                          color: context.palette.accent,
-                          icon: Icons.near_me_rounded,
-                          busy: _locating,
-                          onPressed: _locationAction,
-                        ),
-                      ],
-                    ),
+                  child: EventTimeline(
+                    days: _horizonDays,
+                    now: _now,
+                    events: _visibleEvents,
+                    selected: _selectedEvent,
+                    loading: _eventsLoading,
+                    failed: _eventsFailed,
+                    sourceNote: _sourceNote,
+                    onDays: _setDays,
+                    onReload: _loadEvents,
+                    onClose: _clearEvent,
+                    onOpen: (url) => _openLink(url.toString()),
                   ),
                 ),
                 Positioned(

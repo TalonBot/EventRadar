@@ -12,6 +12,7 @@ import 'src/appearance.dart';
 import 'src/auth_config.dart';
 import 'src/auth_links.dart';
 import 'src/events.dart';
+import 'src/mariborinfo_repository.dart';
 import 'src/secure_auth_storage.dart';
 import 'src/supabase_auth_api.dart';
 
@@ -31,7 +32,9 @@ Future<void> main() async {
   const config = AuthConfig.environment();
   var store = ProfileStore();
   AuthLinks? links;
-  EventRepository? eventRepository;
+  EventRepository? eventRepository = MariborinfoEventRepository(
+    preferences: preferences,
+  );
   if (config.valid) {
     try {
       final storage = SecureAuthStorage(Uri.parse(config.url).host);

@@ -92,3 +92,11 @@ Izvor: novi slikovni prilogi v tem koraku. [Pregled UI-006](../UI-006-prava-prij
 | ID | Slika | Razvrstitev in razlog | Stanje |
 | --- | --- | --- | --- |
 | UI-007-P1 | [Podrobnosti testnega dogodka](dobre/UI-007-P1-podrobnosti-testnega-dogodka.png) | Tehnični posnetek emulatorja po dotiku oznake. Predlog dobrega primera za jasno povezavo med oznako in podrobnostmi ter označevanje sintetičnih podatkov. | [Pregled UI-007](../UI-007-sinteticni-dogodki.md) čaka na uporabniški preizkus. |
+
+
+## UI-008 — kartica, časovni razpon in testna lokacija
+
+| ID | Slika | Razvrstitev in razlog | Stanje |
+| --- | --- | --- | --- |
+| UI-008-N1 | [Prejšnja kartica lokacije](slabe/UI-008-N1-kartica-lokacije.png) | Izvor: slikovna priloga Tilna z 18. 12. 2026. Uporabnik zahteva zamenjavo vsebine kartice: brez imena in velikega gumba za osvežitev lokacije; časovni drsnik oziroma izbrani dogodek. Slab primer samo za to vsebino, ne zavrnitev palete, stekla ali zemljevida. | Zahteva potrjena; [izvedba UI-008](../UI-008-maribor-cas-in-lokacija.md) čaka na uporabniški preizkus. |
+| UI-008-P1 | [Živi dogodki in časovni razpon](dobre/UI-008-P1-casovni-razpon.png) | Tehnični posnetek emulatorja: 62 resničnih dogodkov iz Mariborinfo, kumulativni razpon in označeno omejeno pokritje vira. Dober primer po začasni presoji agenta, ne uporabnikova potrditev. | [UI-008](../UI-008-maribor-cas-in-lokacija.md) čaka na uporabniški preizkus. |

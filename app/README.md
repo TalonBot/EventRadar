@@ -2,15 +2,18 @@
 
 Flutter aplikacija s prijavo Supabase Auth, karakterjem v barvi teme, stiliziranim 3D zemljevidom in šestimi temami. Prijavni ponudniki in resničen tok zahtevajo nastavitev projekta.
 
-Lokalni predogled odpre isti 3D zemljevid s sintetičnimi dogodki v Mariboru. Iz mape `app/` zaženi:
+Lokalni predogled odpre isti 3D zemljevid z živim virom Mariborinfo. Za sintetične podatke dodaj `--dart-define=EVENTRADAR_SAMPLE_EVENTS=true`. Iz mape `app/` zaženi:
 
 ```powershell
 flutter run -d emulator-5554 --dart-define-from-file=auth.shared.json -t lib/events_preview.dart
 ```
 
-Vstopna točka deluje samo v razvojni gradnji in nima prijavne seje. Običajni zagon `lib/main.dart` uporablja obstoječo prijavo. Branje Supabase kataloga je v običajnem zagonu izklopljeno, dokler po odobreni migraciji izrecno ne podaš `--dart-define=EVENTRADAR_EVENT_CATALOG=true`.
+Vstopna točka deluje samo v razvojni gradnji in nima prijavne seje. Običajni zagon `lib/main.dart` uporablja obstoječo prijavo. Običajni zagon uporablja neposredni Mariborinfo odjemalec. Branje Supabase kataloga je izklopljeno, dokler po odobreni migraciji izrecno ne podaš `--dart-define=EVENTRADAR_EVENT_CATALOG=true`.
 
 ## Zagon za Android
+
+Razvojna različica na tej veji vključuje [dejanski HTTPS zajem Mariborinfo, kumulativni časovni drsnik in testno lokacijo](../dokumentacija/mariborinfo-zajem.md). Običajni zagon po prijavi uporabi živi vir; ne potrebuje zasebne datoteke z dogodki.
+
 
 Za pripravo novega računalnika in gradnjo z delujočo konfiguracijo prijave uporabi [celoten vodič za ljudi in agente](../dokumentacija/zagon-in-gradnja.md). Skupni `auth.shared.json` z javno konfiguracijo je v Gitu; lokalni `auth.local.json` ostaja prezrt. Če je gumb Google siv, najprej preveri konfiguracijo in argumente zagona v tem vodiču.
 

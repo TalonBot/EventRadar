@@ -70,3 +70,7 @@ Tilen je v UI-006 potrdil uspešno Google prijavo v emulatorju in odprtje zemlje
 ## Odobritev trenutne aplikacije za main
 
 Po uspešnem živem Google preizkusu je Tilen izrecno naročil združitev: »to lahko tudi das na main saj deluje login in imamo funkcijonalno aplikacijo«. Odobritev zajema trenutno vejo prijave in njeno predhodno 3D osnovo. Za naslednjo funkcionalnost ustvarimo novo vejo iz posodobljenega main. Odprti e-poštni in posamezni vizualni preizkusi ostanejo označeni kot odprti, ne samodejno potrjeni.
+
+## UI-008 — naloga 18. 12. 2026
+
+Uporabnik zahteva resnične dogodke Mariborinfo. Spodnja kartica opusti osebne podatke in velik gumb lokacije; kaže kumulativni interval od zdaj do izbranega dne in podatke kliknjenega dogodka. Klik praznega zemljevida zapre izbor. Testna lokacija je jasno označena in ločena od GPS; to je potrjena zahteva, vizualna izvedba [UI-008](UI-008-maribor-cas-in-lokacija.md) še čaka na uporabniški preizkus.

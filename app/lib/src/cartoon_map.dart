@@ -132,6 +132,8 @@ class CartoonMap extends StatefulWidget {
     this.followLocationOnCreate = true,
     this.events = const [],
     this.onEventTap,
+    this.onMapTap,
+    this.onEventGroupTap,
   });
   final CartoonMapController controller;
   final RadarPalette palette;
@@ -142,6 +144,8 @@ class CartoonMap extends StatefulWidget {
   final bool followLocationOnCreate;
   final List<RadarEvent> events;
   final ValueChanged<RadarEvent>? onEventTap;
+  final VoidCallback? onMapTap;
+  final ValueChanged<List<RadarEvent>>? onEventGroupTap;
   @override
   State<CartoonMap> createState() => _CartoonMapState();
 }
@@ -213,8 +217,9 @@ class _CartoonMapState extends State<CartoonMap> {
   void reassemble() {
     super.reassemble();
     if (_source != null) {
-      _styleLoaded = false;
+      final previous = _styleString;
       _rebuildStyle();
+      if (previous != _styleString) _styleLoaded = false;
     }
   }
 
@@ -250,6 +255,7 @@ class _CartoonMapState extends State<CartoonMap> {
         native == null ||
         widget.onEventTap == null ||
         widget.events.isEmpty) {
+      widget.onMapTap?.call();
       return;
     }
     final generation = _styleGeneration;
@@ -264,14 +270,51 @@ class _CartoonMapState extends State<CartoonMap> {
         null,
       );
       if (!mounted || generation != _styleGeneration) return;
-      final id = hits.isEmpty
-          ? null
-          : (hits.first as Map)['properties']?['eventId'];
-      for (final event in widget.events) {
-        if (event.id == id) {
-          widget.onEventTap?.call(event);
-          break;
+      final ids = hits
+          .map((hit) => (hit as Map)['properties']?['eventId'])
+          .toSet();
+      var matches = widget.events
+          .where((event) => ids.contains(event.id))
+          .toList();
+      // Some native pitched-map renderers omit overlapping circle features
+      // from rendered-feature queries. Project actual venue positions instead
+      // of shifting coordinates or inventing separate locations for each event.
+      if (matches.isEmpty) {
+        final distances = <String, double>{};
+        for (final event in widget.events) {
+          final point = event.point;
+          if (point == null) continue;
+          final key = '${point.latitude},${point.longitude}';
+          if (!distances.containsKey(key)) {
+            final screen = await native.toScreenLocation(
+              ml.LatLng(point.latitude, point.longitude),
+            );
+            distances[key] = sqrt(
+              pow(screen.x - position.x, 2) + pow(screen.y - position.y, 2),
+            );
+          }
         }
+        if (!mounted || generation != _styleGeneration) return;
+        final nearest =
+            distances.entries.where((entry) => entry.value <= 22).toList()
+              ..sort((a, b) => a.value.compareTo(b.value));
+        if (nearest.isNotEmpty) {
+          matches = widget.events
+              .where(
+                (event) =>
+                    event.point != null &&
+                    '${event.point!.latitude},${event.point!.longitude}' ==
+                        nearest.first.key,
+              )
+              .toList();
+        }
+      }
+      if (matches.isEmpty) {
+        widget.onMapTap?.call();
+      } else if (matches.length > 1 && widget.onEventGroupTap != null) {
+        widget.onEventGroupTap!(matches);
+      } else {
+        widget.onEventTap?.call(matches.first);
       }
     } on PlatformException {
       // The map style may have changed during the click.
@@ -384,19 +427,24 @@ class _CartoonMapState extends State<CartoonMap> {
   Widget build(BuildContext context) {
     if (!widget.nativeEnabled) {
       // Widget tests deliberately avoid native views and network traffic.
-      return ColoredBox(
-        color: widget.palette.background,
-        child: widget.location == null
-            ? null
-            : Semantics(
-                label: 'Moja lokacija',
-                child: Center(
-                  child: Icon(
-                    Icons.fiber_manual_record,
-                    color: widget.locationColor,
+      return GestureDetector(
+        key: const Key('map-background'),
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onMapTap,
+        child: ColoredBox(
+          color: widget.palette.background,
+          child: widget.location == null
+              ? null
+              : Semantics(
+                  label: 'Moja lokacija',
+                  child: Center(
+                    child: Icon(
+                      Icons.fiber_manual_record,
+                      color: widget.locationColor,
+                    ),
                   ),
                 ),
-              ),
+        ),
       );
     }
     return FutureBuilder<Map<String, dynamic>>(
