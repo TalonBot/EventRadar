@@ -12,6 +12,8 @@ Mockup je izvoz slike iz obstoječega Wordovega dokumenta. Dogodki in datumi so 
 
 ## Dopolnitve za mejnik
 
+- [Zagon, gradnja in diagnostika prijave za sodelavce in agente](zagon-in-gradnja.md)
+
 - [Načrt dela in odgovornosti](nacrt-dela.md)
 - [Začetne naloge z odgovornimi člani, prioritetami in merili zaključka](zacetne-naloge.md)
 - [Začetni workflow CI](../.github/workflows/ci.yml)

@@ -2,7 +2,7 @@
 
 ## Okolje
 
-EventRadar ima [Flutter prototip za Android](../app/README.md): lokalno prijavo, izbiro karakterja, stiliziran 3D zemljevid in štiri barvne teme. V tej fazi še ni dogodkov ali strežniških funkcij. Ikona palete spremeni temo, gumb 3D/2D pa naklon zemljevida.
+EventRadar ima [Flutter aplikacijo za Android](../app/README.md): strežniško prijavo Supabase z geslom in Googlom, karakter v barvi teme, stiliziran 3D zemljevid in šest tem. Dogodki še niso implementirani. Ikona palete spremeni temo, gumb 3D/2D pa naklon zemljevida. Za nov računalnik najprej sledi [navodilom za konfiguracijo, zagon in gradnjo](zagon-in-gradnja.md).
 
 Za delo uporabljava Flutter, Android Studio, Android SDK in Android Emulator. Za prostoročno označevanje posnetkov uporabljava ShareX. SDK, emulatorji in namestitve so lokalni ter ne sodijo v Git.
 
@@ -32,7 +32,7 @@ Flutter projekt v `app/` zaženeva na ID-ju, ki ga vrne `flutter devices`:
 ```powershell
 cd app
 flutter pub get
-flutter run -d emulator-5554
+flutter run -d emulator-5554 --dart-define-from-file=auth.local.json
 ```
 
 `emulator-5554` je primer; uporabi dejanski ID. V aktivnem Flutter terminalu `r` osveži spremembe, `R` znova zažene aplikacijo in `d` odklopi razvojno sejo ter pusti aplikacijo odprto. Med delom aplikacijo sproti prikazujeva v vidnem emulatorju, da Tilen lahko takoj poda pripombe.

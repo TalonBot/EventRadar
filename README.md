@@ -6,6 +6,8 @@ EventRadar razvijava kot mobilno aplikacijo za odkrivanje dogodkov v Sloveniji p
 
 ## Stanje projekta
 
+**Prvi zagon na drugem računalniku:** [zagon, gradnja APK-ja in diagnostika Google prijave za sodelavce ter agente](dokumentacija/zagon-in-gradnja.md). Siv gumb »Nadaljuj z Googlom« najprej preveri z lokalno konfiguracijo Supabase: `auth.local.json` ni v Gitu, pri `flutter run` in `flutter build` ga moraš podati z `--dart-define-from-file=auth.local.json` iz mape `app/`.
+
 V `app/` je Flutter aplikacija za Android: prijava Supabase Auth z e-pošto/geslom in Google OAuth, karakter v barvi teme, stiliziran 3D zemljevid z lokacijo naprave in šest shranljivih barvnih tem. Prijavni zaslon je povezan prek javne lokalne konfiguracije; Google prijavo in vrnitev na zemljevid je uporabnik potrdil v emulatorju. E-poštni tok in obnova gesla še potrebujeta živ preizkus. Dogodki, podatkovna shema zanje in uvoznik še niso implementirani. [Zagon in preizkus](app/README.md). Rok prvotnega mejnika zasnove je bil **20. november 2026 ob 08.00 (Europe/Ljubljana)**.
 
 ## Načrtovane funkcionalnosti

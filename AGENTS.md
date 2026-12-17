@@ -1,5 +1,7 @@
 # Pravila sodelovanja za EventRadar
 
+- Pred zagonom ali gradnjo na novem računalniku preberi [zagon in gradnjo](dokumentacija/zagon-in-gradnja.md). `app/auth.local.json` ni v Gitu; konfiguracijo pri `flutter run` in `flutter build` vgradi z `--dart-define-from-file=auth.local.json` iz `app/`. Siv gumb Google najprej preveri kot manjkajočo/neveljavno konfiguracijo. Uspešna gradnja brez konfiguracije ni potrditev prijave.
+
 - Delaj na vsebinskih vejah s predpono `codex/`; ne spreminjaj neposredno `main`.
 - Veja `codex/eventradar-varna-prijava` izhaja iz 3D veje pri `cf79bc6`. Uporabnik je po uspešnem preizkusu Google prijave izrecno odobril združitev celotne trenutne aplikacije v `main`. Za naslednji cilj ustvari novo vsebinsko vejo iz posodobljenega `main`.
 - Vsak commit naj ima jedrnat slovenski opis: `add: dodano ...`, `fix: popravljeno ...`, `docs: opisano ...`, `chore: pripravljeno ...` ali `refactor: poenostavljeno ...`. Ob commitu uporabniku sporoči oznako in opis.

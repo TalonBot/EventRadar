@@ -4,11 +4,13 @@ Flutter aplikacija s prijavo Supabase Auth, karakterjem v barvi teme, stiliziran
 
 ## Zagon za Android
 
+Za pripravo novega računalnika in gradnjo z delujočo konfiguracijo prijave uporabi [celoten vodič za ljudi in agente](../dokumentacija/zagon-in-gradnja.md). Lokalni `auth.local.json` ni v Gitu. Če je gumb Google siv, najprej preveri konfiguracijo in argumente zagona v tem vodiču.
+
 Potrebuješ Flutter 3.47.7, JDK 21 ali novejši iz Android Studia, Android SDK, Android API 24+ in NDK 28.2.13676358. Iz korena repozitorija zaženi `scripts/zazeni-emulator.ps1`, nato v tej mapi:
 
 ```sh
 flutter pub get
-flutter run -d emulator-5554
+flutter run -d emulator-5554 --dart-define-from-file=auth.local.json
 ```
 
 V aktivnem terminalu `r` osveži spremembe, `R` znova zažene aplikacijo in `d` odklopi razvojno sejo ter pusti aplikacijo odprto. ID naprave preveri z `flutter devices`.
@@ -35,7 +37,7 @@ Izbira Glass Purple, Sunset, Vice City, Monochrome, Ocean ali Rožnata prebarva 
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 flutter test
-flutter build apk --debug
+flutter build apk --debug --dart-define-from-file=auth.local.json
 ```
 
 Testi preverjajo strežniško prijavno mejo, zavrnjeno geslo, obvezno potrditev, obnovitev gesla, povratne povezave PKCE, varno shrambo, obnovo seje, odsotnost lokalnega obvoda ter obstoječe teme, zemljevid in lokacijo. SDK testi prestrežejo HTTP; widget testi ne ustvarjajo nativnega zemljevida ali resničnih uporabnikov. Gradnja APK-ja ne potrdi uspešne prijave z Googlom ali dostave e-pošte; to preverimo na napravi.

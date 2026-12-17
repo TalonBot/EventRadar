@@ -8,6 +8,8 @@ Google tok je Tilen med razvojem preizkusil na emulatorju in potrdil uspešno vr
 
 ## Javna konfiguracija aplikacije
 
+Za celoten postopek na novem računalniku in gradnjo APK-ja glej [zagon in gradnjo](zagon-in-gradnja.md). **Siv gumb »Nadaljuj z Googlom«:** najprej preveri, ali gradnja vsebuje veljaven HTTPS URL in `sb_publishable_` ključ. Navaden `flutter run` ne prebere lokalnega JSON-a; dodaj spodnji argument in aplikacijo povsem znova zaženi. Google testni uporabniki in callback nastavitve pridejo na vrsto, ko se brskalniški tok sploh začne.
+
 Kopiraj [primer](../app/auth.example.json) v `app/auth.local.json` in nastavi samo `SUPABASE_URL` ter `SUPABASE_PUBLISHABLE_KEY`. URL je HTTPS API naslov projekta, ne naslov `db.…` za PostgreSQL. Ključ se začne z `sb_publishable_` in je javna odjemalska konfiguracija, ne strežniška skrivnost. Lokalna datoteka je v `.gitignore`.
 
 Iz `app/`:
@@ -39,7 +41,7 @@ Za javno objavo bo treba glede na uporabo urediti tudi omejevanje zlorab, prever
 
 ## Google OAuth
 
-1. Odpri [Google Auth Platform](https://console.cloud.google.com/auth/clients). Izberi ali ustvari projekt. Izpolni Branding, podporni e-mail in kontakt razvijalca; Audience nastavi na External. V načinu Testing dodaj svoje Google račune med testne uporabnike.
+1. Odpri [Google Auth Platform](https://console.cloud.google.com/auth/clients). Izberi ali ustvari projekt. Izpolni Branding, podporni e-mail in kontakt razvijalca; Audience nastavi na External. V načinu Testing preveri zahtevane scopes: pri samih `openid`, `email`, `profile` Google dopušča prijavo tudi brez seznama testnih uporabnikov; pri dodatnih scopes dodaj dovoljene testne račune. [Pravila Audience](https://support.google.com/cloud/answer/15549945?hl=en).
 2. Ustvari **OAuth Client → Web application**. Ta aplikacija uporablja zunanji brskalnik, ne nativnega Android Google SDK. Android SHA ključ zato ni konfiguracija tega toka.
 3. V **Authorized redirect URIs** vnesi točno `https://PROJECT_REF.supabase.co/auth/v1/callback`, pri čemer uporabi dejanski ref projekta. Celoten naslov je prikazan tudi na dnu Google ponudnika v Supabase.
 4. V Supabase pod **Authentication → Sign In / Providers → Google** vključi ponudnika, prilepi Web Client ID in Client Secret ter shrani. **Skip nonce checks** in **Allow users without an email** naj ostaneta izključena.
