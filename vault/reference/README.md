@@ -86,3 +86,9 @@ To sta uporabnikova posnetka nastavitev, ne vizualna navdiha za aplikacijo. Shra
 | REF-011 | [Google ponudnik](dobre/REF-011-google-oauth-nastavitve.png) | Uporabnikova faza nastavitev; prazni Client ID/Secret, nonce/email stikali izključeni. Skrivnosti na sliki niso prikazane | OAuth je treba dokončati |
 
 Izvor: novi slikovni prilogi v tem koraku. [Pregled UI-006](../UI-006-prava-prijava.md).
+
+## UI-007 — predogled dogodkov
+
+| ID | Slika | Razvrstitev in razlog | Stanje |
+| --- | --- | --- | --- |
+| UI-007-P1 | [Podrobnosti testnega dogodka](dobre/UI-007-P1-podrobnosti-testnega-dogodka.png) | Tehnični posnetek emulatorja po dotiku oznake. Predlog dobrega primera za jasno povezavo med oznako in podrobnostmi ter označevanje sintetičnih podatkov. | [Pregled UI-007](../UI-007-sinteticni-dogodki.md) čaka na uporabniški preizkus. |

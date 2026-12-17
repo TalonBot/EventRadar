@@ -30,3 +30,5 @@ Stanja: **predlog → v delu → čaka na uporabniški preizkus → potrjeno / z
 [UI-005: enoten izris in izrazit signal teme](UI-005-enoten-izris-in-signal.md) — aktualni pregled po novih pripombah.
 
 [UI-006: prava prijava](UI-006-prava-prijava.md) — aktualni cilj avtentikacije in pregled novega zaslona.
+
+[UI-007: sintetični dogodki na 3D zemljevidu](UI-007-sinteticni-dogodki.md) — čaka na uporabniški preizkus.

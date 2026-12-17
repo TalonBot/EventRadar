@@ -11,6 +11,7 @@ import 'src/visuals.dart';
 import 'src/appearance.dart';
 import 'src/auth_config.dart';
 import 'src/auth_links.dart';
+import 'src/events.dart';
 import 'src/secure_auth_storage.dart';
 import 'src/supabase_auth_api.dart';
 
@@ -30,6 +31,7 @@ Future<void> main() async {
   const config = AuthConfig.environment();
   var store = ProfileStore();
   AuthLinks? links;
+  EventRepository? eventRepository;
   if (config.valid) {
     try {
       final storage = SecureAuthStorage(Uri.parse(config.url).host);
@@ -49,6 +51,9 @@ Future<void> main() async {
         api: SupabaseAuthApi(Supabase.instance.client, storage),
       );
       links = AuthLinks(store);
+      if (const bool.fromEnvironment('EVENTRADAR_EVENT_CATALOG')) {
+        eventRepository = SupabaseEventRepository(Supabase.instance.client);
+      }
     } on Object {
       store.dispose();
       store = ProfileStore(
@@ -57,7 +62,13 @@ Future<void> main() async {
       );
     }
   }
-  runApp(EventRadarApp(store: store, appearance: AppearanceStore(preferences)));
+  runApp(
+    EventRadarApp(
+      store: store,
+      appearance: AppearanceStore(preferences),
+      eventRepository: eventRepository,
+    ),
+  );
   if (links != null) {
     await store.ready;
     try {
@@ -75,12 +86,14 @@ class EventRadarApp extends StatefulWidget {
     this.locationSource = const DeviceLocationSource(),
     this.loadMapTiles = true,
     this.appearance,
+    this.eventRepository,
   });
 
   final ProfileStore store;
   final LocationSource locationSource;
   final bool loadMapTiles;
   final AppearanceStore? appearance;
+  final EventRepository? eventRepository;
 
   @override
   State<EventRadarApp> createState() => _EventRadarAppState();
@@ -122,6 +135,7 @@ class _EventRadarAppState extends State<EventRadarApp> {
                 store: widget.store,
                 locationSource: widget.locationSource,
                 loadTiles: widget.loadMapTiles,
+                eventRepository: widget.eventRepository,
               );
             }
             return AuthScreen(

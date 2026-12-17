@@ -1,6 +1,14 @@
 # Mobilna aplikacija
 
-Flutter aplikacija s prijavo Supabase Auth, karakterjem v barvi teme, stiliziranim 3D zemljevidom in šestimi temami. Dogodki še niso implementirani. Prijavni ponudniki in resničen tok zahtevajo nastavitev projekta.
+Flutter aplikacija s prijavo Supabase Auth, karakterjem v barvi teme, stiliziranim 3D zemljevidom in šestimi temami. Prijavni ponudniki in resničen tok zahtevajo nastavitev projekta.
+
+Lokalni predogled odpre isti 3D zemljevid s sintetičnimi dogodki v Mariboru. Iz mape `app/` zaženi:
+
+```powershell
+flutter run -d emulator-5554 --dart-define-from-file=auth.shared.json -t lib/events_preview.dart
+```
+
+Vstopna točka deluje samo v razvojni gradnji in nima prijavne seje. Običajni zagon `lib/main.dart` uporablja obstoječo prijavo. Branje Supabase kataloga je v običajnem zagonu izklopljeno, dokler po odobreni migraciji izrecno ne podaš `--dart-define=EVENTRADAR_EVENT_CATALOG=true`.
 
 ## Zagon za Android
 

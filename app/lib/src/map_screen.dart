@@ -9,6 +9,8 @@ import 'profile_store.dart';
 import 'visuals.dart';
 import 'appearance.dart';
 import 'cartoon_map.dart';
+import 'event_sheets.dart';
+import 'events.dart';
 
 class RadarMapScreen extends StatefulWidget {
   const RadarMapScreen({
@@ -17,11 +19,24 @@ class RadarMapScreen extends StatefulWidget {
     required this.store,
     required this.locationSource,
     this.loadTiles = true,
-  });
-  final RadarProfile profile;
-  final ProfileStore store;
+    this.eventRepository,
+  }) : preview = false;
+
+  const RadarMapScreen.preview({
+    super.key,
+    required this.locationSource,
+    this.loadTiles = true,
+    this.eventRepository = const SampleEventRepository(),
+  }) : profile = null,
+       store = null,
+       preview = true;
+
+  final RadarProfile? profile;
+  final ProfileStore? store;
   final LocationSource locationSource;
   final bool loadTiles;
+  final EventRepository? eventRepository;
+  final bool preview;
   @override
   State<RadarMapScreen> createState() => _RadarMapScreenState();
 }
@@ -31,15 +46,89 @@ class _RadarMapScreenState extends State<RadarMapScreen>
   final _map = CartoonMapController();
   RadarLocation _location = RadarLocation(LocationState.needsPermission);
   bool _locating = false;
-  bool _followUser = true;
+  late bool _followUser = !widget.preview;
   bool _foreground = true;
   StreamSubscription<RadarLocation>? _positionSubscription;
+  List<RadarEvent> _events = const [];
+  bool _eventsLoading = false;
+  bool _eventsFailed = false;
+  bool _viewingMaribor = false;
+  bool _showingEventSheet = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (widget.preview) _showMaribor();
     _locate();
+    _loadEvents();
+  }
+
+  Future<void> _loadEvents() async {
+    final repository = widget.eventRepository;
+    if (repository == null || _eventsLoading) return;
+    setState(() {
+      _eventsLoading = true;
+      _eventsFailed = false;
+    });
+    try {
+      final events = await repository.upcoming(after: DateTime.now());
+      if (mounted) setState(() => _events = events);
+    } on Exception {
+      if (mounted) setState(() => _eventsFailed = true);
+    } finally {
+      if (mounted) setState(() => _eventsLoading = false);
+    }
+  }
+
+  void _showMaribor() {
+    _followUser = false;
+    setState(() => _viewingMaribor = true);
+    _map.centerOn(mariborCenter);
+  }
+
+  Future<void> _showEvents() async {
+    if (_showingEventSheet || _eventsLoading) return;
+    if (_eventsFailed) {
+      await _loadEvents();
+      if (!mounted || _eventsFailed) return;
+    }
+    _showingEventSheet = true;
+    final selected = await showModalBottomSheet<RadarEvent>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      backgroundColor: context.palette.surface,
+      builder: (context) => EventListSheet(
+        events: _events,
+        location: _location.point,
+        onMaribor: _showMaribor,
+      ),
+    );
+    _showingEventSheet = false;
+    if (!mounted || selected == null) return;
+    if (selected.point case final point?) {
+      _followUser = false;
+      setState(() => _viewingMaribor = selected.city == 'Maribor');
+      _map.centerOn(point);
+    }
+    await _showEvent(selected);
+  }
+
+  Future<void> _showEvent(RadarEvent event) async {
+    if (_showingEventSheet) return;
+    _showingEventSheet = true;
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      backgroundColor: context.palette.surface,
+      builder: (context) => EventDetailsSheet(
+        event: event,
+        onOpen: (url) => _openLink(url.toString()),
+      ),
+    );
+    _showingEventSheet = false;
   }
 
   @override
@@ -77,6 +166,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
     setState(() {
       _location = result;
       _locating = false;
+      if (result.point != null && _followUser) _viewingMaribor = false;
     });
     if (result.point != null && _followUser) _map.centerOn(result.point!);
     if (result.state == LocationState.ready && _positionSubscription == null) {
@@ -122,6 +212,9 @@ class _RadarMapScreenState extends State<RadarMapScreen>
   }
 
   void _profileSheet() {
+    final profile = widget.profile;
+    final store = widget.store;
+    if (profile == null || store == null) return;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -135,7 +228,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
               Stickman(size: 78),
               SizedBox(height: 13),
               Text(
-                widget.profile.username,
+                profile.username,
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
               ),
               SizedBox(height: 5),
@@ -145,7 +238,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
               ),
               SizedBox(height: 10),
               Text(
-                widget.profile.email,
+                profile.email,
                 style: TextStyle(color: context.palette.muted, fontSize: 12),
               ),
               SizedBox(height: 24),
@@ -155,7 +248,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                 onPressed: () async {
                   Navigator.pop(sheetContext);
                   try {
-                    await widget.store.signOut();
+                    await store.signOut();
                   } on Object {
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -214,6 +307,9 @@ class _RadarMapScreenState extends State<RadarMapScreen>
               location: ready ? _location.point : null,
               locationColor: accent,
               nativeEnabled: widget.loadTiles,
+              followLocationOnCreate: _followUser,
+              events: _events,
+              onEventTap: widget.eventRepository == null ? null : _showEvent,
               onUserGesture: () => _followUser = false,
             ),
           ),
@@ -256,27 +352,28 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                       ),
                       ThemePickerButton(),
                       SizedBox(width: 8),
-                      Semantics(
-                        label: 'Odpri profil',
-                        button: true,
-                        child: InkWell(
-                          onTap: _profileSheet,
-                          borderRadius: BorderRadius.circular(15),
-                          child: Container(
-                            width: 46,
-                            height: 46,
-                            decoration: BoxDecoration(
-                              color: context.palette.surface,
-                              borderRadius: BorderRadius.circular(15),
-                              border: Border.all(
-                                color: accent.withValues(alpha: .5),
+                      if (widget.profile != null)
+                        Semantics(
+                          label: 'Odpri profil',
+                          button: true,
+                          child: InkWell(
+                            onTap: _profileSheet,
+                            borderRadius: BorderRadius.circular(15),
+                            child: Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                color: context.palette.surface,
+                                borderRadius: BorderRadius.circular(15),
+                                border: Border.all(
+                                  color: accent.withValues(alpha: .5),
+                                ),
                               ),
+                              alignment: Alignment.center,
+                              child: Stickman(size: 31),
                             ),
-                            alignment: Alignment.center,
-                            child: Stickman(size: 31),
                           ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -314,7 +411,11 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                             ),
                             SizedBox(width: 7),
                             Text(
-                              ready ? 'Ti si tukaj' : 'Predogled · Ljubljana',
+                              _viewingMaribor
+                                  ? 'Maribor'
+                                  : ready
+                                  ? 'Ti si tukaj'
+                                  : 'Predogled · Ljubljana',
                               style: TextStyle(
                                 color: context.palette.muted,
                                 fontSize: 12,
@@ -366,6 +467,19 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                   bottom: 252,
                   child: Column(
                     children: [
+                      if (widget.eventRepository != null) ...[
+                        RoundControl(
+                          icon: _eventsFailed
+                              ? Icons.refresh_rounded
+                              : Icons.event_outlined,
+                          label: _eventsFailed
+                              ? 'Ponovno naloži dogodke'
+                              : 'Dogodki',
+                          color: accent,
+                          onPressed: _eventsLoading ? null : _showEvents,
+                        ),
+                        const SizedBox(height: 9),
+                      ],
                       RoundControl(
                         icon: Icons.add_rounded,
                         label: 'Povečaj zemljevid',
@@ -415,7 +529,8 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    widget.profile.username,
+                                    widget.profile?.username ??
+                                        'Lokalni testni dogodki',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(

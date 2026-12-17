@@ -5,6 +5,8 @@ import 'appearance.dart';
 
 const cartoonSourceId = 'world';
 const locationSourceId = 'radar-location';
+const eventSourceId = 'radar-events';
+const eventLayerId = 'radar-event-markers';
 const cartoonTileJsonUrl = 'https://tiles.openfreemap.org/planet';
 
 const buildingBase = [
@@ -203,6 +205,10 @@ Map<String, dynamic> buildCartoonStyle({
     },
     'sources': {
       cartoonSourceId: source,
+      eventSourceId: {
+        'type': 'geojson',
+        'data': {'type': 'FeatureCollection', 'features': []},
+      },
       locationSourceId: {
         'type': 'geojson',
         'data': locationFeatures(location, locationColor ?? palette.signal),
@@ -387,6 +393,18 @@ Map<String, dynamic> buildCartoonStyle({
               : '#d5cedc',
           'text-halo-color': colorHex(palette.background),
           'text-halo-width': 1,
+        },
+      },
+      {
+        'id': eventLayerId,
+        'type': 'circle',
+        'source': eventSourceId,
+        'paint': {
+          'circle-color': colorHex(palette.surface),
+          'circle-radius': 8,
+          'circle-stroke-color': colorHex(palette.signal),
+          'circle-stroke-width': 3,
+          'circle-pitch-alignment': 'viewport',
         },
       },
       for (final (id, radius, opacity, blur) in [

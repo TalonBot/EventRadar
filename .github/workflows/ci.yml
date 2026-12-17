@@ -22,6 +22,10 @@ jobs:
           python-version: '3.12'
       - name: Preverjanje strukture in dokumentacije
         run: python scripts/check_project.py
+      - name: Odvisnosti uvoznika
+        run: python -m pip install -r importer/requirements.txt
+      - name: Testi uvoznika
+        run: python -m unittest discover -s importer/tests -v
   flutter:
     name: Flutter aplikacija za Android
     runs-on: ubuntu-latest

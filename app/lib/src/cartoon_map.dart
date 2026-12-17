@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'package:maplibre_gl/maplibre_gl.dart' as ml;
 import 'appearance.dart';
 import 'building_units.dart';
 import 'cartoon_style.dart';
+import 'events.dart';
 import 'visuals.dart';
 
 const cartoonPreviewCenter = geo.LatLng(46.0514, 14.5060);
@@ -127,6 +129,9 @@ class CartoonMap extends StatefulWidget {
     required this.locationColor,
     this.nativeEnabled = true,
     this.onUserGesture,
+    this.followLocationOnCreate = true,
+    this.events = const [],
+    this.onEventTap,
   });
   final CartoonMapController controller;
   final RadarPalette palette;
@@ -134,6 +139,9 @@ class CartoonMap extends StatefulWidget {
   final Color locationColor;
   final bool nativeEnabled;
   final VoidCallback? onUserGesture;
+  final bool followLocationOnCreate;
+  final List<RadarEvent> events;
+  final ValueChanged<RadarEvent>? onEventTap;
   @override
   State<CartoonMap> createState() => _CartoonMapState();
 }
@@ -220,6 +228,54 @@ class _CartoonMapState extends State<CartoonMap> {
         oldWidget.locationColor != widget.locationColor) {
       unawaited(_syncLocation());
     }
+    if (oldWidget.events != widget.events) unawaited(_syncEvents());
+  }
+
+  Future<void> _syncEvents() async {
+    final native = _native;
+    if (!_styleLoaded || native == null) return;
+    try {
+      await native.setGeoJsonSource(
+        eventSourceId,
+        eventFeatures(widget.events),
+      );
+    } on PlatformException {
+      // The next style load uses the latest event data.
+    }
+  }
+
+  Future<void> _onMapClick(Point<double> position, ml.LatLng _) async {
+    final native = _native;
+    if (!_styleLoaded ||
+        native == null ||
+        widget.onEventTap == null ||
+        widget.events.isEmpty) {
+      return;
+    }
+    final generation = _styleGeneration;
+    try {
+      final hits = await native.queryRenderedFeaturesInRect(
+        Rect.fromCenter(
+          center: Offset(position.x, position.y),
+          width: 28,
+          height: 28,
+        ),
+        [eventLayerId],
+        null,
+      );
+      if (!mounted || generation != _styleGeneration) return;
+      final id = hits.isEmpty
+          ? null
+          : (hits.first as Map)['properties']?['eventId'];
+      for (final event in widget.events) {
+        if (event.id == id) {
+          widget.onEventTap?.call(event);
+          break;
+        }
+      }
+    } on PlatformException {
+      // The map style may have changed during the click.
+    }
   }
 
   Future<void> _syncLocation() async {
@@ -240,6 +296,7 @@ class _CartoonMapState extends State<CartoonMap> {
     _styleLoaded = true;
     _appliedUnits.clear();
     await _syncLocation();
+    await _syncEvents();
   }
 
   Future<void> _syncBuildingUnits() async {
@@ -359,13 +416,16 @@ class _CartoonMapState extends State<CartoonMap> {
                   compassEnabled: false,
                   attributionEnabled: false,
                   annotationOrder: const [],
+                  featureTapsTriggersMapClick: true,
+                  onMapClick: _onMapClick,
                   androidView: const ml.AndroidMapView(
                     surface: ml.AndroidMapSurface.textureView,
                   ),
                   onMapCreated: (controller) {
                     _native = controller;
                     widget.controller.attach(controller);
-                    if (widget.location != null) {
+                    if (widget.followLocationOnCreate &&
+                        widget.location != null) {
                       widget.controller.centerOn(widget.location!);
                     }
                   },

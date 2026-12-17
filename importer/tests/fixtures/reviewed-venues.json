@@ -1,0 +1,12 @@
+[
+  {
+    "venue": "Testno prizorišče A",
+    "address": "Sintetični naslov A",
+    "city": "Maribor",
+    "country": "SI",
+    "latitude": 46.557,
+    "longitude": 15.646,
+    "coordinate_source": "Sintetična testna točka",
+    "approved": true
+  }
+]
