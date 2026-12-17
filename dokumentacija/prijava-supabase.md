@@ -10,16 +10,16 @@ Google tok je Tilen med razvojem preizkusil na emulatorju in potrdil uspešno vr
 
 Za celoten postopek na novem računalniku in gradnjo APK-ja glej [zagon in gradnjo](zagon-in-gradnja.md). **Siv gumb »Nadaljuj z Googlom«:** najprej preveri, ali gradnja vsebuje veljaven HTTPS URL in `sb_publishable_` ključ. Navaden `flutter run` ne prebere lokalnega JSON-a; dodaj spodnji argument in aplikacijo povsem znova zaženi. Google testni uporabniki in callback nastavitve pridejo na vrsto, ko se brskalniški tok sploh začne.
 
-Kopiraj [primer](../app/auth.example.json) v `app/auth.local.json` in nastavi samo `SUPABASE_URL` ter `SUPABASE_PUBLISHABLE_KEY`. URL je HTTPS API naslov projekta, ne naslov `db.…` za PostgreSQL. Ključ se začne z `sb_publishable_` in je javna odjemalska konfiguracija, ne strežniška skrivnost. Lokalna datoteka je v `.gitignore`.
+Za skupni projekt je javna konfiguracija že v [auth.shared.json](../app/auth.shared.json). Spodnji ukaz uporabi to datoteko. Za drug projekt kopiraj [primer](../app/auth.example.json) v `app/auth.local.json` in nastavi samo `SUPABASE_URL` ter `SUPABASE_PUBLISHABLE_KEY`. URL je HTTPS API naslov projekta, ne naslov `db.…` za PostgreSQL. Ključ se začne z `sb_publishable_` in je javna odjemalska konfiguracija, ne strežniška skrivnost. Lokalna datoteka je v `.gitignore`.
 
 Iz `app/`:
 
 ```sh
 flutter pub get
-flutter run -d emulator-5554 --dart-define-from-file=auth.local.json
+flutter run -d emulator-5554 --dart-define-from-file=auth.shared.json
 ```
 
-Za naslednje zagone bližnjica oziroma `scripts/zazeni-aplikacijo.ps1` samodejno uporabi lokalno datoteko, če obstaja. Sprememba `dart-define` zahteva ponoven zagon z novo konfiguracijo; hot reload je ne spremeni. CI lahko brez konfiguracije zgradi aplikacijo; dejanja prijave so takrat onemogočena in zaslon pojasni manjkajočo povezavo. Ni lažne prijave ali lokalnega obvoda.
+Za naslednje zagone bližnjica oziroma `scripts/zazeni-aplikacijo.ps1` samodejno uporabi lokalno datoteko, če obstaja; za skupni projekt jo lahko prej kopiraš iz `auth.shared.json`, če lokalne še nimaš. Sprememba `dart-define` zahteva ponoven zagon z novo konfiguracijo; hot reload je ne spremeni. CI lahko brez konfiguracije zgradi aplikacijo; dejanja prijave so takrat onemogočena in zaslon pojasni manjkajočo povezavo. Ni lažne prijave ali lokalnega obvoda.
 
 Gesla baze, `service_role`, `sb_secret_…`, Google Client Secret in osebni dostopni žetoni ne sodijo v Flutter, ta JSON ali Git. Razkrit strežniški ključ prekliči oziroma zamenjaj v Supabase; skrivnosti ne vpisuj v pogovor. Google Client Secret ostane izključno v nastavitvah ponudnika Supabase.
 

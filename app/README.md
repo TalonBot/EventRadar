@@ -4,13 +4,13 @@ Flutter aplikacija s prijavo Supabase Auth, karakterjem v barvi teme, stiliziran
 
 ## Zagon za Android
 
-Za pripravo novega računalnika in gradnjo z delujočo konfiguracijo prijave uporabi [celoten vodič za ljudi in agente](../dokumentacija/zagon-in-gradnja.md). Lokalni `auth.local.json` ni v Gitu. Če je gumb Google siv, najprej preveri konfiguracijo in argumente zagona v tem vodiču.
+Za pripravo novega računalnika in gradnjo z delujočo konfiguracijo prijave uporabi [celoten vodič za ljudi in agente](../dokumentacija/zagon-in-gradnja.md). Skupni `auth.shared.json` z javno konfiguracijo je v Gitu; lokalni `auth.local.json` ostaja prezrt. Če je gumb Google siv, najprej preveri konfiguracijo in argumente zagona v tem vodiču.
 
 Potrebuješ Flutter 3.47.7, JDK 21 ali novejši iz Android Studia, Android SDK, Android API 24+ in NDK 28.2.13676358. Iz korena repozitorija zaženi `scripts/zazeni-emulator.ps1`, nato v tej mapi:
 
 ```sh
 flutter pub get
-flutter run -d emulator-5554 --dart-define-from-file=auth.local.json
+flutter run -d emulator-5554 --dart-define-from-file=auth.shared.json
 ```
 
 V aktivnem terminalu `r` osveži spremembe, `R` znova zažene aplikacijo in `d` odklopi razvojno sejo ter pusti aplikacijo odprto. ID naprave preveri z `flutter devices`.
@@ -19,10 +19,10 @@ V aktivnem terminalu `r` osveži spremembe, `R` znova zažene aplikacijo in `d` 
 
 Nova avtentikacija uporablja Supabase Auth. Prijava potrebuje e-pošto in geslo; nov račun še uporabniško ime, dolgo geslo in potrditev gesla. Google uporablja zunanji brskalnik s PKCE. Podprti so potrditev e-pošte, ponovno pošiljanje potrditve, ponastavitev gesla in varno shranjena seja. Lokalna prototipna imena ne štejejo kot pravi računi.
 
-Pred zagonom kopiraj `auth.example.json` v prezrti `auth.local.json` ter dodaj HTTPS Project URL in javni publishable ključ. Nato:
+Za skupni projekt uporabi objavljeni `auth.shared.json`. Za drug projekt kopiraj `auth.example.json` v prezrti `auth.local.json`, vnesi njegov javni URL in publishable ključ ter prilagodi ime datoteke v ukazu. Skupni projekt zaženeš:
 
 ```sh
-flutter run -d emulator-5554 --dart-define-from-file=auth.local.json
+flutter run -d emulator-5554 --dart-define-from-file=auth.shared.json
 ```
 
 Brez konfiguracije je prijavni zaslon viden, prijavna dejanja pa onemogočena. Nikoli ne dodajaj Google Client Secret ali Supabase secret/service_role ključa v aplikacijo. [Natančna nastavitev ponudnikov in preizkus](../dokumentacija/prijava-supabase.md).
@@ -37,7 +37,7 @@ Izbira Glass Purple, Sunset, Vice City, Monochrome, Ocean ali Rožnata prebarva 
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 flutter test
-flutter build apk --debug --dart-define-from-file=auth.local.json
+flutter build apk --debug --dart-define-from-file=auth.shared.json
 ```
 
 Testi preverjajo strežniško prijavno mejo, zavrnjeno geslo, obvezno potrditev, obnovitev gesla, povratne povezave PKCE, varno shrambo, obnovo seje, odsotnost lokalnega obvoda ter obstoječe teme, zemljevid in lokacijo. SDK testi prestrežejo HTTP; widget testi ne ustvarjajo nativnega zemljevida ali resničnih uporabnikov. Gradnja APK-ja ne potrdi uspešne prijave z Googlom ali dostave e-pošte; to preverimo na napravi.

@@ -32,7 +32,7 @@ Flutter projekt v `app/` zaženeva na ID-ju, ki ga vrne `flutter devices`:
 ```powershell
 cd app
 flutter pub get
-flutter run -d emulator-5554 --dart-define-from-file=auth.local.json
+flutter run -d emulator-5554 --dart-define-from-file=auth.shared.json
 ```
 
 `emulator-5554` je primer; uporabi dejanski ID. V aktivnem Flutter terminalu `r` osveži spremembe, `R` znova zažene aplikacijo in `d` odklopi razvojno sejo ter pusti aplikacijo odprto. Med delom aplikacijo sproti prikazujeva v vidnem emulatorju, da Tilen lahko takoj poda pripombe.

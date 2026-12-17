@@ -1,6 +1,6 @@
 # Pravila sodelovanja za EventRadar
 
-- Pred zagonom ali gradnjo na novem računalniku preberi [zagon in gradnjo](dokumentacija/zagon-in-gradnja.md). `app/auth.local.json` ni v Gitu; konfiguracijo pri `flutter run` in `flutter build` vgradi z `--dart-define-from-file=auth.local.json` iz `app/`. Siv gumb Google najprej preveri kot manjkajočo/neveljavno konfiguracijo. Uspešna gradnja brez konfiguracije ni potrditev prijave.
+- Pred zagonom ali gradnjo na novem računalniku preberi [zagon in gradnjo](dokumentacija/zagon-in-gradnja.md). Skupni `app/auth.shared.json` vsebuje odobrena javna podatka projekta; `app/auth.local.json` ostaja prezrt za lokalne prilagoditve. Konfiguracijo pri `flutter run` in `flutter build` vgradi z `--dart-define-from-file=auth.shared.json` iz `app/`. Siv gumb Google najprej preveri kot manjkajočo/neveljavno konfiguracijo. Uspešna gradnja brez konfiguracije ni potrditev prijave.
 
 - Delaj na vsebinskih vejah s predpono `codex/`; ne spreminjaj neposredno `main`.
 - Veja `codex/eventradar-varna-prijava` izhaja iz 3D veje pri `cf79bc6`. Uporabnik je po uspešnem preizkusu Google prijave izrecno odobril združitev celotne trenutne aplikacije v `main`. Za naslednji cilj ustvari novo vsebinsko vejo iz posodobljenega `main`.
@@ -25,5 +25,5 @@
 - Od UI-005 dalje ni izbire modre/rožnate osebe. Star profilni podatek `tone` ohrani samo za združljivost obstoječih lokalnih profilov; ne uporabljaj ga za prikaz. Barva `signal` velja tudi za profil, karakter ob registraciji, lokacijski gumb in oznako položaja. Monochrome uporablja svetel nevtralen signal.
 
 - Prijava je zdaj strežniška. Stari lokalni `profiles`/`tone` ostanejo neaktivni zgodovinski podatki zaradi združljivosti; `activeProfile` iz prototipa nikoli ne šteje kot avtentikacija. Pravi profil izhaja iz preverjenega Supabase ID, ne iz uporabniškega imena ali SharedPreferences.
-- V aplikaciji uporabljaj samo HTTPS Project URL in `sb_publishable_` ključ prek prezrtega `app/auth.local.json` ali dart-define. Nikoli ne dodajaj strežniških/Google skrivnih ključev v kodo, dnevnike, posnetke ali vault. PKCE verifier in seja morata uporabljati varno shrambo.
+- V aplikaciji uporabljaj samo HTTPS Project URL in `sb_publishable_` ključ prek skupnega javnega `app/auth.shared.json`, prezrtega `app/auth.local.json` ali dart-define. Skupna javna konfiguracija je objavljena na uporabnikovo zahtevo; strežniške skrivnosti ostanejo zunaj Gita. Nikoli ne dodajaj strežniških/Google skrivnih ključev v kodo, dnevnike, posnetke ali vault. PKCE verifier in seja morata uporabljati varno shrambo.
 - Prijave brez konfiguracije ne nadomeščaj z lokalnim lažnim uspehom. Testni ponudniki so samo v `app/test/`. Živ uspešen Google/e-poštni tok ter backend nastavitve morajo biti preverjeni posebej; uspešni mock testi niso potrditev integracije.

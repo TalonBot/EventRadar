@@ -27,24 +27,13 @@ V Android Studio → Device Manager ustvari in zaženi emulator API 36 ali prikl
 
 ## 2. Konfiguracija prijave na vsakem računalniku
 
-**`auth.local.json` je namenoma prezrt in ga `git clone` ne prenese.** Datoteka se tudi ne prebere samodejno pri običajnem `flutter run` ali `flutter build`. Vgraditi jo moraš z `--dart-define-from-file` pri vsakem zagonu oziroma gradnji, ki potrebuje prijavo.
+V Gitu je [auth.shared.json](../app/auth.shared.json) z dejanskim javnim URL-jem in publishable ključem skupnega Supabase projekta. Vsi sodelavci uporabljajo isto bazo in ponudnike prijave, vsak pa se prijavi s svojim Google računom ali e-pošto. Te datoteke ni treba dopolnjevati s skrivnostmi.
 
-V PowerShellu iz korena projekta:
+Spodnji ukazi datoteko vgradijo z `--dart-define-from-file=auth.shared.json`. Navaden `flutter run` ali `flutter build` je ne prebere samodejno. [Supabase dovoljuje javni publishable ključ v odjemalski kodi](https://supabase.com/docs/guides/getting-started/api-keys); strežniški secret ključ ima druge pravice in ne sodi sem.
 
-```powershell
-Copy-Item app/auth.example.json app/auth.local.json
-```
+Za drug projekt lahko po [primeru](../app/auth.example.json) pripraviš prezrti `app/auth.local.json` in v ukazih zamenjaš ime datoteke. Obstoječe lokalne datoteke ne prepisuj. Uporabi samo HTTPS Project URL in `sb_publishable_` ključ. Ne potrebuješ lokalne baze ali Supabase CLI. Google Client Secret, `service_role`, `sb_secret_`, gesla in seje ostanejo zunaj Gita. Za upravljanje projekta skrbnik povabi sodelavca v Supabase ekipo z ustreznimi pravicami; deljenje osebnega gesla ni potrebno.
 
-V macOS/Linux uporabi `cp app/auth.example.json app/auth.local.json`. Obstoječe konfiguracije ne prepisuj. V novi datoteki zamenjaj obe vzorčni vrednosti z dejanskima vrednostma **istega Supabase projekta kot pri Tilnu**:
-
-```json
-{
-  "SUPABASE_URL": "https://PROJECT_REF.supabase.co",
-  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_REPLACE_WITH_PUBLIC_KEY"
-}
-```
-
-Ti dve javni odjemalski vrednosti pridobi od skrbnika projekta oziroma v Supabase Dashboard. Primer zgoraj ne omogoča prijave. Ne potrebuješ lokalne baze ali Supabase CLI. Ne dodajaj Google Client Secret, `service_role`, `sb_secret_` ali gesel. Podrobne backend nastavitve so v [navodilih za Supabase in Google](prijava-supabase.md).
+Podrobne backend nastavitve so v [navodilih za Supabase in Google](prijava-supabase.md).
 
 ## 3. Zagon aplikacije
 
@@ -52,12 +41,12 @@ Ti dve javni odjemalski vrednosti pridobi od skrbnika projekta oziroma v Supabas
 cd app
 flutter pub get
 flutter devices
-flutter run -d emulator-5554 --dart-define-from-file=auth.local.json
+flutter run -d emulator-5554 --dart-define-from-file=auth.shared.json
 ```
 
-`emulator-5554` zamenjaj z dejanskim ID-jem iz `flutter devices`. Telefon izberi z njegovim ID-jem. Po spremembi konfiguracije ustavi zagon in ponovi celoten ukaz; hot reload ali hot restart ne vgradita novih `dart-define` vrednosti. Enako velja za zagon prek gumba IDE: konfiguraciji zagona dodaj `--dart-define-from-file=auth.local.json`, delovna mapa pa naj bo `app/`.
+`emulator-5554` zamenjaj z dejanskim ID-jem iz `flutter devices`. Telefon izberi z njegovim ID-jem. Po spremembi konfiguracije ustavi zagon in ponovi celoten ukaz; hot reload ali hot restart ne vgradita novih `dart-define` vrednosti. Enako velja za zagon prek gumba IDE: konfiguraciji zagona dodaj `--dart-define-from-file=auth.shared.json`, delovna mapa pa naj bo `app/`.
 
-Windows bližnjica iz korena `./scripts/zazeni-aplikacijo.ps1` konfiguracijo doda samodejno, če datoteka obstaja. Pričakuje lokalni AVD `EventRadar_Pixel_7_API_36`; na drugem računalniku uporabi zgornji ročni zagon z lastnim emulatorjem. Namizne bližnjice so samo lokalne.
+Za lokalno Windows bližnjico lahko skupno konfiguracijo kopiraš v `app/auth.local.json`, če ta še ne obstaja. Windows bližnjica iz korena `./scripts/zazeni-aplikacijo.ps1` konfiguracijo doda samodejno, če datoteka obstaja. Pričakuje lokalni AVD `EventRadar_Pixel_7_API_36`; na drugem računalniku uporabi zgornji ročni zagon z lastnim emulatorjem. Namizne bližnjice so samo lokalne.
 
 ## 4. APK za sodelavca
 
@@ -65,13 +54,13 @@ Iz `app/`, z dejansko konfiguracijo:
 
 ```sh
 flutter pub get
-flutter build apk --debug --dart-define-from-file=auth.local.json
+flutter build apk --debug --dart-define-from-file=auth.shared.json
 adb -s emulator-5554 install -r build/app/outputs/flutter-apk/app-debug.apk
 ```
 
 APK je v `app/build/app/outputs/flutter-apk/app-debug.apk` glede na koren repozitorija. `adb` je del Android SDK Platform Tools; če ni na `PATH`, uporabi njegovo polno pot. ID zamenjaj z ID-jem naprave. Po namestitvi odpri EventRadar v napravi. Kolega, ki prejme tako zgrajen APK, ne potrebuje JSON-a poleg APK-ja: javna konfiguracija je že vgrajena. Če APK zgradi sam, jo mora vgraditi sam.
 
-Za preizkus optimizirane gradnje lahko uporabiš `flutter build apk --release --dart-define-from-file=auth.local.json`; izhod je `build/app/outputs/flutter-apk/app-release.apk`. Trenutni Gradle tudi `release` podpiše z razvojnim ključem. To še ni pripravljena izdaja za Google Play; pred objavo je treba urediti lasten podpis. [Uradna navodila Flutter za Android izdajo](https://docs.flutter.dev/deployment/android).
+Za preizkus optimizirane gradnje lahko uporabiš `flutter build apk --release --dart-define-from-file=auth.shared.json`; izhod je `build/app/outputs/flutter-apk/app-release.apk`. Trenutni Gradle tudi `release` podpiše z razvojnim ključem. To še ni pripravljena izdaja za Google Play; pred objavo je treba urediti lasten podpis. [Uradna navodila Flutter za Android izdajo](https://docs.flutter.dev/deployment/android).
 
 Če namestitev javi `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, ima obstoječa aplikacija drug podpis. Uporabi isto podpisan APK ali po dogovoru odstrani staro aplikacijo; odstranitev izbriše njeno lokalno sejo in nastavitve. Ne deli razvojnih keystore datotek. Drugačen podpis lahko prepreči nadgradnjo, ni pa nastavitev trenutnega brskalniškega Google OAuth toka.
 
@@ -83,10 +72,10 @@ Najprej ponovi zagon/gradnjo iz teh navodil. Brez podatka, kje tok odpove, vzrok
 
 | Kaj se zgodi | Kaj preveriti |
 | --- | --- |
-| Prijava je onemogočena ali manjka povezava | Lokalni JSON mora obstajati, vsebovati dejanski URL in publishable ključ istega projekta ter biti podan pri gradnji. Navaden `flutter run` ga ne vgradi. |
+| Prijava je onemogočena ali manjka povezava | Uporabi objavljeni `auth.shared.json` in ga podaj pri gradnji. Navaden `flutter run` ga ne vgradi. |
 | Google zavrne račun, npr. `access_denied` | Skrbnik preveri Google Auth Platform → Audience in zahtevane scopes. Če dodatni scopes zahtevajo testni dostop, dodaj kolegov točen Google račun v Test users. Pri samih `openid`, `email`, `profile` velja izjema: seznam testnih uporabnikov ni obvezen. Preveri omejitve organizacijskega računa ali uporabnikov preklic. [Google: Audience](https://support.google.com/cloud/answer/15549945?hl=en). |
 | `redirect_uri_mismatch` | V Google Web OAuth klientu mora biti točen HTTPS callback povezanega Supabase projekta: `https://PROJECT_REF.supabase.co/auth/v1/callback`. To ni Android povratna povezava. |
-| Ponudnik Google ni omogočen | V Supabase projektu iz JSON-a preveri vključen Google ponudnik ter njegov Web Client ID in Client Secret. |
+| Ponudnik Google ni omogočen | V Supabase projektu iz uporabljene konfiguracije preveri vključen Google ponudnik ter njegov Web Client ID in Client Secret. |
 | Google uspe, nato ostane brskalnik, napačna spletna stran ali localhost | V Supabase → Authentication → URL Configuration preveri dovoljen `si.eventradar://auth/callback`; za obnovo še `si.eventradar://auth/recovery`. Dovoli brskalniku odpreti aplikacijo. |
 | EventRadar se vrne, seja pa ne nastane | Začni nov tok na isti napravi in isti namestitvi. Med prijavo ne briši podatkov, ne odstranjuj aplikacije in ne odpiraj callback povezave na drugem telefonu: PKCE potrebuje lokalni verifier. |
 | Brskalnik se sploh ne odpre | Preveri nameščen/omogočen brskalnik ter internet v napravi; dostop računalnika do spleta ne potrdi povezave emulatorja. |
@@ -118,7 +107,7 @@ flutter pub get
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze --no-pub
 flutter test --no-pub
-flutter build apk --debug --no-pub --dart-define-from-file=auth.local.json
+flutter build apk --debug --no-pub --dart-define-from-file=auth.shared.json
 ```
 
 CI namerno gradi brez lokalne konfiguracije; tak APK nima omogočene prijave. Uspešna gradnja in mock testi ne potrdijo žive Google prijave. Ročno preveri: odjava → Google → izbrani račun → vrnitev v EventRadar → zemljevid → ponovni zagon z obnovljeno sejo. Preklic prijave ne sme odpreti zemljevida.
