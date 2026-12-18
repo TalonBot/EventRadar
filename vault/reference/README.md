@@ -1,5 +1,11 @@
 # Slikovne reference EventRadar
 
+## Posnetek za poročilo 18. decembra 2026
+
+Tilen je za vključitev v predstavitev posredoval še tri posnetke. Arhivirani so kot [REPORT-002 seznam dogodkov](dobre/REPORT-002-seznam-dogodkov.png), [REPORT-003 podrobnosti dogodka](dobre/REPORT-003-podrobnosti-dogodka.png) in [REPORT-004 Google prijava](dobre/REPORT-004-google-prijava.png). Izvor so tri slikovne priloge v pogovoru. Začasna pozitivna presoja agenta zadeva uporabnost kot dokaz seznama, kartice dogodka in prijavnega zaslona. Uporabnik je zahteval uporabo v predstavitvi, splošna oblikovalska ocena še čaka na potrditev. Ohraniva dejanski vmesnik in podatke, brez prenosa prijavnih skrivnosti. Slike dopolnjujejo obstoječi posnetek in ne nadomeščajo preverjanja prijave.
+
+REPORT-001: [trenutni zemljevid](dobre/REPORT-001-trenutni-zemljevid.png). Izvor je zajem obstoječega Android emulatorja pri pripravi poročila. Začasna pozitivna presoja agenta zaradi vidnega 3D zemljevida, teme in časovnega razpona. Uporabljava ga kot dokaz trenutnega razvojnega prototipa, ne kot potrditev vseh vizualnih podrobnosti ali popolnosti podatkov. Uporabniška potrditev tega posnetka še čaka. Pri poročilu ne uporabljava stare prijave z lokalnimi profili ali slik nastavitev s poverilnicami.
+
 Vsaka nova slikovna priloga dobi ID, arhivirano sliko in razvrstitev. Uporabnikova ocena ima prednost; če oceno poda agent, ostane izrecno začasna do uporabnikove potrditve. Slik ne hraniva samo v začasnih priponkah. Pomembne posnetke izvedbe prav tako oceniva in poveževa s pregledom.
 
 ## Dobre ideje — uporabnik potrdil 16. 12. 2026
