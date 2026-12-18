@@ -8,7 +8,7 @@ Tilen je potrdil UI-008 kot dovolj dober za trenutno fazo in izrecno zahteval nj
 
 Ohranimo spodnjo kartico in časovni drsnik. Dodana je oznaka dejanskega pokritega vira (Maribor, Slovenija), čas naslednjega preverjanja in jasno obvestilo pri nepokritem območju s povratkom na Maribor. Kamero obravnavamo kot področje zanimanja, GPS pa kot pripomoček za premik kamere. Za neznano mesto ali državo ne izmišljamo podatkov ali pokritosti.
 
-Minutni pregled skrije pretekle dogodke; zajem se med uporabo izvede po 30 minutah starosti vira. Premikanje kamere ne sproži novega zajema pred tem rokom. Ozadje ne začenja novih zajemov, vrnitev preveri starost. Napake imajo stopnjevan zamik in omejitev vira.
+Minutni pregled skrije dogodke po eni uri od začetka; zajem se med uporabo izvede po 30 minutah starosti vira. Premikanje kamere ne sproži novega zajema pred tem rokom. Ozadje ne začenja novih zajemov, vrnitev preveri starost. Napake imajo stopnjevan zamik in omejitev vira.
 
 [Izvedba, omejitve in predlog strežnika](../dokumentacija/dogodki-obmocja-osvezevanje.md). Strežniški urnik pri zaprti aplikaciji, samodejno odkrivanje novih portalov in nacionalni viri še niso nameščeni. Oddaljena baza ni spremenjena.
 

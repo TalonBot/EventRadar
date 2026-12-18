@@ -1,12 +1,13 @@
 """Normalization and validation shared by event sources."""
 
 from dataclasses import dataclass, replace
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from math import isfinite
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 LOCAL = ZoneInfo("Europe/Ljubljana")
+EVENT_GRACE_PERIOD = timedelta(hours=1)
 
 
 def clean(value: str | None) -> str | None:

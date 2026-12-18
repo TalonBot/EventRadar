@@ -27,7 +27,7 @@ DateTime listingStart(int year, int month, int day, int hour, int minute) {
   return value;
 }
 
-/// Inclusive calendar horizon: today through the chosen Ljubljana calendar day.
+/// Inclusive calendar horizon with a one-hour arrival grace after each start.
 /// Increasing the horizon always retains earlier upcoming events.
 List<RadarEvent> eventsThroughDay(
   Iterable<RadarEvent> events,
@@ -42,10 +42,7 @@ List<RadarEvent> eventsThroughDay(
     local.day + days + 1,
   );
   return events
-      .where(
-        (event) =>
-            !event.startsAt.isBefore(now) && event.startsAt.isBefore(end),
-      )
+      .where((event) => event.isVisibleAt(now) && event.startsAt.isBefore(end))
       .toList()
     ..sort((a, b) {
       final time = a.startsAt.compareTo(b.startsAt);

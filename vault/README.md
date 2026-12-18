@@ -36,3 +36,5 @@ Stanja: **predlog → v delu → čaka na uporabniški preizkus → potrjeno / z
 [UI-008: resnični dogodki Mariborinfo, kumulativni čas in testna lokacija](UI-008-maribor-cas-in-lokacija.md) — potrjeno za trenutno fazo in objavljeno na main.
 
 - [Območja in samodejno osveževanje](UI-009-obmocja-in-osvezevanje.md) — novi pregled po objavi UI-008 na main.
+
+- [UI-010: enourni zamik in poenostavljena glava](UI-010-zamik-in-glava.md) — čaka na uporabniški preizkus.

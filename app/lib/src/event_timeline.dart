@@ -140,7 +140,7 @@ class EventTimeline extends StatelessWidget {
             ],
           ),
           Text(
-            'Vsi dogodki od zdaj do ${horizonLabel(now, days)}',
+            'Dogodki do ${horizonLabel(now, days)} · še 1 h po začetku',
             style: TextStyle(color: palette.muted, fontSize: 11),
           ),
           SliderTheme(

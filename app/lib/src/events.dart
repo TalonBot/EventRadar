@@ -2,6 +2,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const mariborCenter = LatLng(46.558, 15.646);
+const eventGracePeriod = Duration(hours: 1);
 
 class RadarEvent {
   const RadarEvent({
@@ -64,6 +65,9 @@ class RadarEvent {
   final String? coordinateSource;
   final bool isSample;
 
+  DateTime get visibilityEndsAt => startsAt.add(eventGracePeriod);
+  bool isVisibleAt(DateTime instant) => visibilityEndsAt.isAfter(instant);
+
   Map<String, dynamic> toRow() => {
     'id': id,
     'title': title,
@@ -80,6 +84,7 @@ class RadarEvent {
 }
 
 abstract interface class EventRepository {
+  /// [after] is the current instant; retain starts within the arrival grace.
   Future<List<RadarEvent>> upcoming({required DateTime after});
 }
 
@@ -95,7 +100,10 @@ class SupabaseEventRepository implements EventRepository {
         .select(
           'id,title,starts_at,ends_at,venue,address,city,category,latitude,longitude,source_url',
         )
-        .gte('starts_at', after.toUtc().toIso8601String())
+        .gt(
+          'starts_at',
+          after.subtract(eventGracePeriod).toUtc().toIso8601String(),
+        )
         .order('starts_at', ascending: true)
         .order('id', ascending: true)
         .limit(200);

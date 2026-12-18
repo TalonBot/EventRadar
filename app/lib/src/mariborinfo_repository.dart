@@ -11,7 +11,7 @@ import 'maribor_venues.dart';
 import 'event_refresh.dart';
 
 const _origin = 'https://mariborinfo.com';
-const _cacheKey = 'mariborinfo-events-v2';
+const _cacheKey = 'mariborinfo-events-v3';
 
 Uri? mariborinfoEventUrl(String? value) {
   final uri = Uri.parse(_origin).resolve(value ?? '');
@@ -146,7 +146,7 @@ class MariborinfoEventRepository implements EventRepository {
   Future<List<RadarEvent>> upcoming({required DateTime after}) async {
     try {
       final rows = await (_pending ??= _read(after));
-      return rows.where((e) => !e.startsAt.isBefore(after)).toList();
+      return rows.where((e) => e.isVisibleAt(after)).toList();
     } finally {
       _pending = null;
     }
@@ -227,7 +227,7 @@ class MariborinfoEventRepository implements EventRepository {
         final markup = await get(uri);
         final batch = parseMariborinfoListing(markup);
         for (final event in batch) {
-          if (!event.startsAt.isBefore(now)) {
+          if (event.isVisibleAt(now)) {
             candidates.putIfAbsent(event.id, () => event);
           }
         }
@@ -259,7 +259,7 @@ class MariborinfoEventRepository implements EventRepository {
         } on Exception {
           detailFailures++;
         }
-        if (!event.startsAt.isBefore(now)) result.add(event);
+        if (event.isVisibleAt(now)) result.add(event);
       }
       result.sort((a, b) => a.startsAt.compareTo(b.startsAt));
       fetchedAt = now;

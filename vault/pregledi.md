@@ -38,3 +38,5 @@ Tilen je po preizkusu Googla izrecno odobril prenos trenutne aplikacije v main. 
 - [UI-008: Mariborinfo, časovni drsnik in testna lokacija](UI-008-maribor-cas-in-lokacija.md) — potrjeno za trenutno fazo in objavljeno na main; živi vir, Flutter testi in Android predogled preverjeni tehnično.
 
 - [Območja in samodejno osveževanje](UI-009-obmocja-in-osvezevanje.md) — novi pregled po objavi UI-008 na main.
+
+- [UI-010: enourni zamik in poenostavljena glava](UI-010-zamik-in-glava.md) — čaka na uporabniški preizkus.

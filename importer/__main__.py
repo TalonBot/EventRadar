@@ -1,7 +1,7 @@
 """Run a deterministic offline import, optionally writing synthetic data to local Supabase."""
 
 import argparse
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sys
@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 import os
 
-from .events import Event, geocode_reviewed
+from .events import EVENT_GRACE_PERIOD, Event, geocode_reviewed
 from .mariborinfo import parse_listing
 
 
@@ -24,7 +24,7 @@ def normalize(listings, details, matches, now, synthetic):
             if not isinstance(item, Event):
                 errors.append(item)
                 continue
-            if item.starts_at <= now:
+            if item.starts_at.astimezone(timezone.utc) + EVENT_GRACE_PERIOD <= now.astimezone(timezone.utc):
                 continue
             try:
                 item = geocode_reviewed(item, matches)

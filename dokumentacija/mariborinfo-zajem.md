@@ -39,7 +39,7 @@ Zajem prvih štirih strani **ni celoten koledar** in ne zagotavlja pokritosti vs
 
 [Pregledani slovar](../app/lib/src/maribor_venues.dart) veže točna imena prizorišč na koordinate in URL izvora. Oznaka predstavlja znano prizorišče/stavbo/trg, ne natančne postavitve odra. Neznana ali drugače zapisana prizorišča ostanejo na seznamu brez oznake. Ni samodejnega geokodiranja naslovov in ni pike na središču mesta za neznano lokacijo.
 
-Drsnik kaže **vse dogodke od zdaj do konca izbranega koledarskega dne v Europe/Ljubljana**. +14 dni vključuje tudi jutrišnje dogodke; ne izbira samo štirinajstega dne. Dotik oznake odpre spodnjo kartico; dotik praznega zemljevida jo zapre. Več dogodkov na isti lokaciji ponudi izbiro.
+Drsnik kaže **vse dogodke do konca izbranega koledarskega dne v Europe/Ljubljana, vključno z dogodki, ki so se začeli pred manj kot eno uro**. Dogodek ostane viden do `starts_at + 1 ura`; pri točno tej meji se izloči. Zamik velja tudi čez polnoč in ne predstavlja potrjenega trajanja dogodka. Sprememba ne prestavi njegove objavljene ure začetka. +14 dni vključuje tudi jutrišnje dogodke; ne izbira samo štirinajstega dne. Dotik oznake odpre spodnjo kartico; dotik praznega zemljevida jo zapre. Več dogodkov na isti lokaciji ponudi izbiro.
 
 Ljubljana v starem predogledu je izhajala iz začetne kamere ali testnega GPS v emulatorju, ne iz Ethernet povezave. Emulatorjev položaj lahko spremeniš v Extended Controls → Location. V debug aplikaciji je dodana Testna lokacija s prednastavitvama Maribor/Ljubljana in ročnimi koordinatami. Spremeni samo položaj v aplikaciji, ima vidno oznako in se izgubi ob novem zagonu; GPS lahko ponovno vključiš v istem meniju. V release gradnji to orodje ni prikazano.
 

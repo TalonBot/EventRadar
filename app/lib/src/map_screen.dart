@@ -585,20 +585,6 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Eyebrow(
-                          'TVOJE MESTO V NOVI DIMENZIJI',
-                          color: context.palette.accent,
-                        ),
-                        SizedBox(height: 10),
-                        Text(
-                          'Tvoj svet.',
-                          style: TextStyle(
-                            fontSize: 37,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -1.6,
-                          ),
-                        ),
-                        SizedBox(height: 6),
                         Row(
                           children: [
                             Container(
@@ -613,6 +599,8 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                             Text(
                               _testPoint != null
                                   ? 'Testna lokacija · $_testLabel'
+                                  : _hasCoverage
+                                  ? mariborEventArea.label
                                   : _areaLabel,
                               style: TextStyle(
                                 color: context.palette.muted,
@@ -626,7 +614,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                   ),
                 ),
                 Positioned(
-                  top: 220,
+                  top: 140,
                   left: 22,
                   child: ListenableBuilder(
                     listenable: _map,
@@ -662,7 +650,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                 ),
                 Positioned(
                   right: 22,
-                  top: 220,
+                  top: 140,
                   child: Column(
                     children: [
                       if (kDebugMode) ...[

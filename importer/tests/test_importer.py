@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from io import StringIO
 import json
 from pathlib import Path
@@ -17,6 +17,15 @@ POINTS = json.loads((FIXTURES / "reviewed-venues.json").read_text(encoding="utf-
 
 
 class ImportTests(unittest.TestCase):
+    def test_arrival_grace_retains_started_event_until_one_hour(self):
+        event = list(parse_listing(LISTING, {}, synthetic=True))[0]
+        before, errors, _ = normalize([LISTING], {}, [], event.starts_at + timedelta(minutes=59, seconds=59), True)
+        self.assertFalse(errors)
+        self.assertIn(event.identity, [row.identity for row in before])
+        expired, errors, _ = normalize([LISTING], {}, [], event.starts_at + timedelta(hours=1), True)
+        self.assertFalse(errors)
+        self.assertNotIn(event.identity, [row.identity for row in expired])
+
     def test_listing_uses_visible_time_in_winter_and_summer(self):
         events = list(parse_listing(LISTING, {}))
         self.assertEqual([event.starts_at.isoformat() for event in events],

@@ -16,23 +16,72 @@ class _NoGps extends LocationSource {
 }
 
 class _Source implements EventRepository {
+  _Source({this.records});
+  final List<RadarEvent>? records;
   int calls = 0;
   @override
   Future<List<RadarEvent>> upcoming({required DateTime after}) async {
     calls++;
-    return [
-      RadarEvent(
-        id: 'stable-id',
-        title: 'Različica $calls',
-        city: 'Maribor',
-        startsAt: after.add(const Duration(days: 1)),
-        point: mariborCenter,
-      ),
-    ];
+    return records ??
+        [
+          RadarEvent(
+            id: 'stable-id',
+            title: 'Različica $calls',
+            city: 'Maribor',
+            startsAt: after.add(const Duration(days: 1)),
+            point: mariborCenter,
+          ),
+        ];
   }
 }
 
 void main() {
+  testWidgets(
+    'arrival grace expires the marker and selected card without a new scrape',
+    (tester) async {
+      var now = DateTime.utc(2026, 12, 18, 19, 59);
+      final event = RadarEvent(
+        id: 'arrival',
+        title: 'Že začeti dogodek',
+        city: 'Maribor',
+        startsAt: now.subtract(const Duration(minutes: 59)),
+        point: mariborCenter,
+      );
+      final source = _Source(records: [event]);
+      final appearance = AppearanceStore();
+      addTearDown(appearance.dispose);
+      await tester.binding.setSurfaceSize(const Size(430, 920));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        AppearanceScope(
+          store: appearance,
+          child: MaterialApp(
+            home: RadarMapScreen.preview(
+              locationSource: const _NoGps(),
+              loadTiles: false,
+              eventRepository: source,
+              clock: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      CartoonMap map() => tester.widget<CartoonMap>(find.byType(CartoonMap));
+      expect(map().events, [event]);
+      map().onEventTap!(event);
+      await tester.pumpAndSettle();
+      now = now.add(const Duration(seconds: 59));
+      await tester.pump(const Duration(seconds: 59));
+      expect(map().events, [event]);
+      now = now.add(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(map().events, isEmpty);
+      expect(find.byKey(const Key('selected-event-title')), findsNothing);
+      expect(source.calls, 1);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
   test(
     'coverage chooses known cities/countries without guessing foreign coverage',
     () {

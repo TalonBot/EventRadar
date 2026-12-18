@@ -2,7 +2,7 @@
 
 ## Kaj je dejansko izvedeno
 
-Trenutna aplikacija uporablja neposredni Mariborinfo odjemalec. Podatki se med uporabo zemljevida preverijo vsako minuto, nov spletni zajem pa se začne, ko poteče **30 minut od preverjanja vira**. Časovnik lahko zato zajem sproži do minuto pozneje. Ročni gumb spoštuje isti predpomnilnik in pokaže termin naslednjega preverjanja. Pretekli dogodki se skrijejo ob minutnem pregledu, tudi če ni novega spletnega zajema.
+Trenutna aplikacija uporablja neposredni Mariborinfo odjemalec. Podatki se med uporabo zemljevida preverijo vsako minuto, nov spletni zajem pa se začne, ko poteče **30 minut od preverjanja vira**. Časovnik lahko zato zajem sproži do minuto pozneje. Ročni gumb spoštuje isti predpomnilnik in pokaže termin naslednjega preverjanja. Dogodki se skrijejo ob minutnem pregledu šele po eni uri od začetka, tudi če ni novega spletnega zajema.
 
 Ob vrnitvi aplikacije iz ozadja se takoj preveri starost podatkov. Med neaktivnostjo ne začenjamo novih zajemov; že začet se lahko dokonča. **Ko je aplikacija zaprta, ni stalnega zbiranja na strežniku.** Ta korak ni namestil strežniškega delavca ali spreminjal oddaljene baze.
 

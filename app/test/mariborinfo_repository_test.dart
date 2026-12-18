@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Invented content in the source's markup. No saved publisher content in Git.
 String listing({String venue = 'Glavni trg Maribor', String minute = '30'}) =>
@@ -20,6 +21,99 @@ const detail = '''<link rel="canonical" href="https://mariborinfo.com/dogodek/sy
 <span itemprop="location"><a>Glavni trg Maribor</a></span></article>''';
 
 void main() {
+  test('one-hour grace uses exact instants, including midnight and DST', () {
+    final start = DateTime.utc(2026, 12, 18, 19);
+    final event = RadarEvent(id: 'grace', title: 'Grace', startsAt: start);
+    expect(
+      event.isVisibleAt(start.add(const Duration(minutes: 59, seconds: 59))),
+      isTrue,
+    );
+    expect(event.isVisibleAt(start.add(const Duration(hours: 1))), isFalse);
+    expect(event.isVisibleAt(start.add(const Duration(hours: 2))), isFalse);
+    final midnight = RadarEvent(
+      id: 'midnight',
+      title: 'Midnight',
+      startsAt: DateTime.utc(2026, 12, 18, 22, 45),
+    );
+    expect(
+      eventsThroughDay([midnight], DateTime.utc(2026, 12, 18, 23, 15), 0),
+      [midnight],
+    );
+    final dst = RadarEvent(
+      id: 'dst',
+      title: 'DST',
+      startsAt: DateTime.parse('2026-10-25T02:30:00+02:00'),
+    );
+    expect(
+      dst.isVisibleAt(DateTime.parse('2026-10-25T02:29:59+01:00')),
+      isTrue,
+    );
+    expect(
+      dst.isVisibleAt(DateTime.parse('2026-10-25T02:30:00+01:00')),
+      isFalse,
+    );
+  });
+
+  test(
+    'live source and warm cache retain arrivals until start plus one hour',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      var calls = 0;
+      final repo = MariborinfoEventRepository(
+        preferences: prefs,
+        pause: Duration.zero,
+        clientFactory: () => MockClient((request) async {
+          calls++;
+          return http.Response(
+            request.url.path == '/dogodki'
+                ? listing().replaceFirst('ob 17:30', 'ob 18:45')
+                : detail,
+            200,
+            headers: {'content-type': 'text/html; charset=utf-8'},
+          );
+        }),
+      );
+      expect(
+        await repo.upcoming(after: DateTime.utc(2026, 12, 18, 18, 44, 59)),
+        hasLength(1),
+      );
+      expect(calls, 2);
+      expect(
+        await repo.upcoming(after: DateTime.utc(2026, 12, 18, 18, 45)),
+        isEmpty,
+      );
+      expect(calls, 2); // Expiration does not require scraping again.
+    },
+  );
+
+  test(
+    'Supabase queries include the last hour and exclude its expired boundary',
+    () async {
+      final client = SupabaseClient(
+        'https://example.supabase.co',
+        'sb_publishable_test',
+        httpClient: MockClient((request) async {
+          expect(
+            request.url.queryParameters['starts_at'],
+            'gt.2026-12-18T17:45:00.000Z',
+          );
+          return http.Response(
+            '[]',
+            200,
+            headers: {'content-type': 'application/json'},
+            request: request,
+          );
+        }),
+      );
+      addTearDown(client.dispose);
+      expect(
+        await SupabaseEventRepository(client)
+            .upcoming(after: DateTime.utc(2026, 12, 18, 18, 45)),
+        isEmpty,
+      );
+    },
+  );
   test('source cooldown survives repeated callers after HTTP 429', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -127,7 +221,7 @@ void main() {
     RadarEvent event(String id, DateTime date) =>
         RadarEvent(id: id, title: id, startsAt: date);
     final events = [
-      event('past', now.subtract(const Duration(seconds: 1))),
+      event('past', now.subtract(const Duration(hours: 1))),
       event('tomorrow', now.add(const Duration(days: 1))),
       event('last-day', DateTime.utc(2027, 1, 1, 22, 59)),
       event('outside', DateTime.utc(2027, 1, 1, 23)),
@@ -195,7 +289,7 @@ void main() {
       () => offline.upcoming(after: now.add(const Duration(days: 2))),
       throwsA(isA<http.ClientException>()),
     );
-    final saved = jsonDecode(prefs.getString('mariborinfo-events-v2')!) as Map;
+    final saved = jsonDecode(prefs.getString('mariborinfo-events-v3')!) as Map;
     expect(saved['events'][0]['coordinate_source'], isNotNull);
   });
 

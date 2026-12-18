@@ -51,5 +51,5 @@ class _LocalPreviewRepository implements EventRepository {
 
   @override
   Future<List<RadarEvent>> upcoming({required DateTime after}) async =>
-      _events.where((event) => event.startsAt.isAfter(after)).toList();
+      _events.where((event) => event.isVisibleAt(after)).toList();
 }
