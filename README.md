@@ -6,7 +6,9 @@ EventRadar razvijava kot mobilno aplikacijo za odkrivanje dogodkov v Sloveniji p
 
 ## Stanje projekta
 
-Razvojna različica na tej veji vključuje [dejanski HTTPS zajem Mariborinfo, kumulativni časovni drsnik in testno lokacijo](dokumentacija/mariborinfo-zajem.md). Običajni zagon po prijavi uporabi živi vir; ne potrebuje zasebne datoteke z dogodki.
+**Pregled za naslednjo sejo:** [kaj je na main in kaj še potrebujemo](dokumentacija/pregled-projekta.md). Za oblikovalsko delo je pripravljen [opomnik za design](vault/design-opomnik.md), vključno s toon hišami; novi modeli še niso izvedeni.
+
+Trenutna razvojna različica na `main` vključuje [dejanski HTTPS zajem Mariborinfo, kumulativni časovni drsnik in testno lokacijo](dokumentacija/mariborinfo-zajem.md). Običajni zagon po prijavi uporabi živi vir; ne potrebuje zasebne datoteke z dogodki.
 
 
 **Prvi zagon na drugem računalniku:** [zagon, gradnja APK-ja in diagnostika Google prijave za sodelavce ter agente](dokumentacija/zagon-in-gradnja.md). Siv gumb »Nadaljuj z Googlom« najprej preveri z lokalno konfiguracijo Supabase: skupni `app/auth.shared.json` je v Gitu, pri `flutter run` in `flutter build` ga moraš podati z `--dart-define-from-file=auth.shared.json` iz mape `app/`.
@@ -52,6 +54,8 @@ vault/              ločen oblikovalski spomin in razvrščene slikovne referenc
 
 ## Dokumentacija in delo
 
+- [Pregled izvedenega, odprtega in naslednjih nalog](dokumentacija/pregled-projekta.md)
+- [Opomnik za design in toon mesto](vault/design-opomnik.md)
 - [Prava prijava in nastavitev Supabase/Google](dokumentacija/prijava-supabase.md)
 - [EventRadar vault za izgled aplikacije](vault/README.md)
 - [Lokalni emulator in označevanje popravkov](dokumentacija/lokalno-preizkusanje.md)
@@ -75,4 +79,4 @@ Spremembe pripravljava na vsebinskih vejah, jih poveževa z nalogo ter jih pred 
 
 ## Naslednja naloga
 
-[Skupni strežniški katalog dogodkov in osveževanje v ozadju](dokumentacija/naslednjic-skupni-katalog.md) — načrtovano za naslednjič, še ni implementirano.
+[Skupni strežniški katalog dogodkov in osveževanje v ozadju](dokumentacija/naslednjic-skupni-katalog.md) ostaja naslednja podatkovna naloga. [Toon hiše](vault/design-opomnik.md) so ločen opomnik za naslednjo prenovo izgleda. Oboje je načrtovano, še ne izvedeno; vrstni red in odvisnosti so v [pregledu projekta](dokumentacija/pregled-projekta.md).

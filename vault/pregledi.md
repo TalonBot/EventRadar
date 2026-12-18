@@ -1,10 +1,20 @@
 # Vrsta vizualnih pregledov
 
-| ID | Sprememba | Stanje | Dokaz |
+Aktualno stanje je spodaj; podrobnosti v nadaljevanju ohranjajo tudi zgodovinske zapise. Usklajeno z main pri `4a30fd0` in uporabnikovo zahtevo za design opomnik, 18. 12. 2026.
+
+| ID | Sprememba | Aktualno stanje | Dokaz |
 | --- | --- | --- | --- |
-| OKOLJE-001 | Priprava Android emulatorja in označevanja posnetkov | Čaka na uporabniški preizkus; tehnično preverjeno | [Navodila](../dokumentacija/lokalno-preizkusanje.md) |
-| UI-001 | Prijava, dva karakterja in temen zemljevid | Združeno v main na izrecno uporabnikovo naročilo | [Pregled in posnetki](UI-001-zacetni-zasloni.md) |
-| UI-002 | Stiliziran 3D zemljevid in barvne teme | Čaka na uporabniški pregled nove izvedbe | [Pregled](UI-002-3d-in-teme.md) |
+| OKOLJE-001 | Emulator in označevanje | Tehnično preverjeno; zagon posodobljen za skupno konfiguracijo | [Navodila](../dokumentacija/zagon-in-gradnja.md) |
+| UI-001 | Začetni zasloni | Zgodovinska osnova, združena; lokalno prijavo je nadomestil UI-006 | [Pregled](UI-001-zacetni-zasloni.md) |
+| UI-002 | 3D zemljevid in teme | Funkcionalna osnova na main; prenova modelov še načrtovana | [Pregled](UI-002-3d-in-teme.md) |
+| UI-004 | Enotne stavbe in palete | Posamezne vizualne pripombe sledimo v DESIGN-003 | [Pregled](UI-004-palete-in-stavbe.md) |
+| UI-005 | Enoten izris in signal | Osnova na main; vizualni pregled problematičnih streh ločen | [Pregled](UI-005-enoten-izris-in-signal.md) |
+| UI-006 | Supabase in Google | Google potrjen v živo, e-poštni preizkus odprt | [Pregled](UI-006-prava-prijava.md) |
+| UI-007 | Sintetični dogodki | Zgodovinski razvojni predogled | [Pregled](UI-007-sinteticni-dogodki.md) |
+| UI-008 | Mariborinfo, čas in lokacija | Uporabnik potrdil trenutno fazo; na main | [Pregled](UI-008-maribor-cas-in-lokacija.md) |
+| UI-009 | Območja in osveževanje | Uporabnik potrdil trenutno fazo; na main | [Pregled](UI-009-obmocja-in-osvezevanje.md) |
+| UI-010 | Enourni zamik in glava | Uporabnik potrdil trenutno fazo; na main | [Pregled](UI-010-zamik-in-glava.md) |
+| UI-011 | Toon hiše | Dokumentiran predlog, odobrena objava opomnika; brez novega izrisa | [Pregled](UI-011-toon-mesto.md) |
 
 ## OKOLJE-001 — tehnično preverjanje 16. 12. 2026
 
@@ -40,3 +50,7 @@ Tilen je po preizkusu Googla izrecno odobril prenos trenutne aplikacije v main. 
 - [Območja in samodejno osveževanje](UI-009-obmocja-in-osvezevanje.md) — novi pregled po objavi UI-008 na main.
 
 - [UI-010: enourni zamik in poenostavljena glava](UI-010-zamik-in-glava.md) — čaka na uporabniški preizkus.
+
+## UI-011 — opomnik za novo prenovo
+
+[Design opomnik](design-opomnik.md) in [pregled projekta](../dokumentacija/pregled-projekta.md) sta pripravljena na uporabnikovo zahtevo. Prenesen je samo načrt s stare toon veje; najnovejša izvedba dogodkov na main ostane ohranjena. Objava dokumentacije ne potrjuje nove grafike ali oddaljenih posegov.

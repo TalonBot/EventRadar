@@ -28,3 +28,7 @@ To izboljša razpoložljivost in hitrost začetnega prikaza: ob začasni nedoseg
 - Pred oddaljenimi migracijami pripravi pregledljivo izvedbo in pridobi izrecno odobritev za ta poseg; današnja odobritev velja za objavo trenutne kode na main.
 
 Podrobnejši [načrt območij in osveževanja](dogodki-obmocja-osvezevanje.md) že vsebuje predlog arhitekture. Trenutno so dejansko izvedeni neposredni Flutter zajem, lokalni predpomnilnik in osveževanje med uporabo; skupni strežniški katalog še ni povezan.
+
+## Povezava s skupnim pregledom
+
+Ta dokument ostaja naslednja podatkovna naloga. [Pregled projekta](pregled-projekta.md) vsebuje stanje celotnega main in odvisnosti, [design opomnik](../vault/design-opomnik.md) pa ločeno načrtuje toon hiše. Objava obeh načrtov ne pomeni nameščenega kataloga, strežniškega urnika ali novega izrisa.

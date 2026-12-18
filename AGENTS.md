@@ -33,3 +33,6 @@
 - Prijave brez konfiguracije ne nadomeščaj z lokalnim lažnim uspehom. Testni ponudniki so samo v `app/test/`. Živ uspešen Google/e-poštni tok ter backend nastavitve morajo biti preverjeni posebej; uspešni mock testi niso potrditev integracije.
 
 - Zaključek 18. 12. 2026: Tilen je potrdil trenutno izvedbo UI-009/UI-010 in izrecno odobril objavo vseh dosedanjih sprememb na main. Naslednji cilj je [skupni strežniški katalog in ozadno osveževanje](dokumentacija/naslednjic-skupni-katalog.md), še neimplementiran. Današnja objava ne vključuje oddaljenih migracij ali namestitve strežniškega delavca.
+
+- Za naslednjo sejo najprej preberi [aktualni pregled projekta](dokumentacija/pregled-projekta.md): kaj je izvedeno na main, podatkovne/design naloge, preizkusi in omejitve. Ob spremembi funkcionalnosti ga posodobi; načrta ne označi kot izvedbo.
+- Toon prenova po REF-012 je zapisana kot [opomnik za design](vault/design-opomnik.md) in [UI-011](vault/UI-011-toon-mesto.md). UI-007 ostaja sintetični predogled dogodkov. Najprej dokaz ene hiše v Androidu, nato mala soseska in meritve; ohrani že izvedene dogodke, časovni drsnik, spodnjo kartico in izbor vira po območju. Objava dokumentacije ne odobrava nove grafike ali oddaljenih migracij.

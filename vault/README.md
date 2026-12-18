@@ -4,6 +4,8 @@ Samostojen Markdown vault v repozitoriju EventRadar, ločen od Obsidiana za Robl
 
 ## Kazalo
 
+- [Opomnik za design](design-opomnik.md)
+- [Pregled celotnega projekta](../dokumentacija/pregled-projekta.md)
 - [Slikovne reference: dobre in slabe ideje](reference/README.md)
 - [Kaj deluje](dobro.md)
 - [Kaj ne deluje](slabo.md)
@@ -23,18 +25,17 @@ Samostojen Markdown vault v repozitoriju EventRadar, ločen od Obsidiana za Robl
 
 Stanja: **predlog → v delu → čaka na uporabniški preizkus → potrjeno / zavrnjeno**. Uspešen tehnični test sam po sebi ni vizualna potrditev.
 
-## Trenutni pregled
+## Trenutni pregled — usklajeno 18. 12. 2026
 
-[UI-004: enotne stavbe in palete](UI-004-palete-in-stavbe.md) — čaka na Tilna. [Kolaz štirih palet](palete/README.md).
+| Pregled | Aktualno stanje |
+| --- | --- |
+| [UI-004: palete in stavbe](UI-004-palete-in-stavbe.md) | Zgodovinske pripombe; pregled posameznih streh vključen v DESIGN-003. [Palete](palete/README.md) ostanejo izhodišče. |
+| [UI-005: enoten izris in signal](UI-005-enoten-izris-in-signal.md) | Funkcionalna osnova je na main; konkretne vizualne pripombe še preverimo ob prenovi. |
+| [UI-006: prava prijava](UI-006-prava-prijava.md) | Google potrjen v živo; e-poštni tok in obnova še potrebujeta ločen preizkus. |
+| [UI-007: sintetični dogodki](UI-007-sinteticni-dogodki.md) | Zgodovinski razvojni predogled; današnji prikaz temelji tudi na UI-008–010. |
+| [UI-008: Mariborinfo in čas](UI-008-maribor-cas-in-lokacija.md) | Potrjeno za trenutno fazo, na main. Dovoljenje za redno zbiranje/javno objavo vira ostaja odprto. |
+| [UI-009: območja in osveževanje](UI-009-obmocja-in-osvezevanje.md) | Potrjeno za trenutno fazo, na main; stalnega strežniškega delavca še ni. |
+| [UI-010: zamik in glava](UI-010-zamik-in-glava.md) | Potrjeno za trenutno fazo, na main; začetek + 60 minut in poenostavljena glava. |
+| [UI-011: toon mesto](UI-011-toon-mesto.md) | Načrt in [design opomnik](design-opomnik.md) pripravljena za main; še brez novih modelov ali novega izrisa. |
 
-[UI-005: enoten izris in izrazit signal teme](UI-005-enoten-izris-in-signal.md) — aktualni pregled po novih pripombah.
-
-[UI-006: prava prijava](UI-006-prava-prijava.md) — aktualni cilj avtentikacije in pregled novega zaslona.
-
-[UI-007: sintetični dogodki na 3D zemljevidu](UI-007-sinteticni-dogodki.md) — čaka na uporabniški preizkus.
-
-[UI-008: resnični dogodki Mariborinfo, kumulativni čas in testna lokacija](UI-008-maribor-cas-in-lokacija.md) — potrjeno za trenutno fazo in objavljeno na main.
-
-- [Območja in samodejno osveževanje](UI-009-obmocja-in-osvezevanje.md) — novi pregled po objavi UI-008 na main.
-
-- [UI-010: enourni zamik in poenostavljena glava](UI-010-zamik-in-glava.md) — čaka na uporabniški preizkus.
+Ta tabela povzema najnovejše stanje. Posamezni pregledi ohranjajo tudi starejše zapise pred uporabnikovo potrditvijo. UI-011 je preneseni toon načrt; UI-007 ostaja namenjen dogodkom, zato se oznaki ne prekrivata.

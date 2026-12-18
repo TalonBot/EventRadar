@@ -2,6 +2,15 @@
 
 Za mejnik Načrtovanje in prototipna dokumentacija ohranjava že pripravljeno zasnovo in jo dopolnjujeva z organizacijo dela ter začetnim CI.
 
+## Aktualni pregled
+
+- [Kaj je na main in kaj še potrebujemo](pregled-projekta.md)
+- [Opomnik za design](../vault/design-opomnik.md)
+- [Toon zemljevid: predlagana izvedba](toon-zemljevid.md)
+- [Naslednja podatkovna naloga: skupni katalog](naslednjic-skupni-katalog.md)
+
+Spodnji mejnik in rok iz novembra sta zgodovina prvotne zasnove; aktualno stanje razvoja je v zgornjem pregledu.
+
 ## Obstoječa zasnova
 
 [Prototipna dokumentacija](EventRadar_Prototipna_Dokumentacija.docx) vsebuje opis projekta, funkcionalnosti, ključne uporabniške scenarije, mockup petih zaslonov, navigacijo, začetni podatkovni model, arhitekturo, tehnologije, razvojne faze in tveganja. Dokument vsebinsko ohranjava.

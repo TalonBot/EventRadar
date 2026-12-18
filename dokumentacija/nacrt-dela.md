@@ -2,6 +2,8 @@
 
 Projekt razvijava Tilen Gabor (@TalonBot) in Jan Vid Gorenjak (@janvidgo). Razdelitev sva potrdila 19. novembra 2026. Odgovorni član vodi izvedbo, drugi član spremembo pregleda in sodeluje pri povezovanju.
 
+Za aktualno stanje na main, odprte naloge in odvisnosti uporabi [pregled projekta](pregled-projekta.md). Spodnje faze in novembrski roki ohranjajo prvotni načrt; niso trditev, da je današnji razvoj še na prvem mejniku. [Opomnik za design](../vault/design-opomnik.md) vodi ločeno novo prenovo zemljevida.
+
 ## Odgovornosti
 
 | Področje | Odgovorni član | Pregled |

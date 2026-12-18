@@ -62,4 +62,4 @@ Za periodični sprožilec je primeren [Supabase Cron](https://supabase.com/docs/
 3. Vrni se prek Pokaži Maribor. Predpomnilnik se mora vrniti brez novega zajema, če še ni potekel.
 4. Minutni pregled in 30-minutno osvežitev preverjajo testi z nadzorovano uro; za ponovitev ni treba čakati pol ure. Testi preverijo tudi ozadje, vrnitev, spremembo izbranega dogodka in HTTP 429.
 
-Zagon ostaja enak kot v [navodilih](zagon-in-gradnja.md). Nova izvedba čaka na uporabniški preizkus; prejšnja različica `6219c4f` je bila potrjena in objavljena na main.
+Zagon ostaja enak kot v [navodilih](zagon-in-gradnja.md). UI-009 in UI-010 je uporabnik 18. 12. 2026 potrdil za trenutno fazo in odobril objavo na main; aktualna osnova pregleda je `4a30fd0`. Skupni strežniški katalog in stalni delavec še nista izvedena.

@@ -108,3 +108,13 @@ Izvor: novi slikovni prilogi v tem koraku. [Pregled UI-006](../UI-006-prava-prij
 | --- | --- | --- | --- |
 | UI-009-P1 | [Pokriti vir in naslednje preverjanje](dobre/UI-009-P1-osvezevanje.png) | Tehnični posnetek Android emulatorja po samodejnem zajemu: vir Maribor/Slovenija, 62 dogodkov, preverjeno ob 01.03 in naslednji rok ob 01.33. Dober primer jasne označbe pokritosti in starosti po začasni presoji agenta. | [UI-009](../UI-009-obmocja-in-osvezevanje.md) čaka na uporabniški preizkus. |
 | UI-009-P2 | [Nepokrito območje v Monochrome](dobre/UI-009-P2-nepokrito-obmocje.png) | Tehnični posnetek emulatorja v testni Ljubljani: Ni vira namesto lažne trditve o nič dogodkih, brez mariborskih oznak in s povratkom na Maribor. Predlog dobrega primera po presoji agenta, ne končna potrditev. | UI-009 čaka na uporabniški preizkus. |
+
+## REF-012 — toon mesto, preneseno v aktualni načrt
+
+| ID | Slika | Kaj uporabiva | Ocena in omejitev |
+| --- | --- | --- | --- |
+| REF-012 | [Toon mesto](dobre/REF-012-toon-mesto.png) | Različne silhuete, poševne strehe, dimniki, okna/vrata in mehka osvetlitev; materiale prilagodimo obstoječim temam | Dobra referenca za uporabnikovo želeno smer, prvotno poslana 16. 12. 2026. Končni modeli/izris še niso potrjeni; ilustracija ni geografski podatek ali model za neposreden uvoz. |
+
+Izvor: uporabnikova slikovna priloga, že arhivirana v starem toon commitu `0919a86`, zdaj prenesena brez spreminjanja slike. Novih slikovnih prilog v tej dokumentacijski seji ni. [UI-011](../UI-011-toon-mesto.md) nadomesti staro oznako toon načrta UI-007; obstoječi UI-007 za dogodke ostane nespremenjen.
+
+Aktualni status UI-008–010 je uporabniško potrjeno za trenutno fazo in objavljeno na main; starejše oznake čakanja ob tehničnih posnetkih zgoraj so zgodovinski zapis, ne novo odprtje odobrenih sprememb. [Pregled vseh stanj](../pregledi.md).

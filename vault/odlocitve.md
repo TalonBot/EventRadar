@@ -78,3 +78,9 @@ Uporabnik zahteva resnične dogodke Mariborinfo. Spodnja kartica opusti osebne p
 ## UI-010 — zamudniki in glava
 
 Potrjena zahteva: dogodek ostane viden 60 minut po začetku; dejanskega konca ne ugibamo. Pod logotipom ostane oznaka lokacije, oba slogana odstranimo. [Izvedba UI-010](UI-010-zamik-in-glava.md) čaka na pregled.
+
+## Uskladitev design opomnika z main — 18. 12. 2026
+
+Tilen je naročil, naj toon načrt shranimo kot opomnik za design, ga uskladimo z najnovejšo izvedbo in pripravljen pregled objavimo na main. Osnova je `4a30fd0`, ki že vključuje UI-008–010. Prenesemo samo načrt in REF-012 iz stare veje; ne vračamo stare kode ali starih AGENTS.md pravil. Toon pregled dobi UI-011, ker UI-007 že pripada dogodkom.
+
+[Design opomnik](design-opomnik.md) vodi hiše, modele in vizualne regresije. [Pregled projekta](../dokumentacija/pregled-projekta.md) združi izvedeno, podatkovne naloge, design, preverjanja in omejitve. Naslednja podatkovna naloga ostaja skupni strežniški katalog. Odobritev te dokumentacije ne pomeni izvedene grafike, dovoljenja vira ali odobritve oddaljenih migracij.
