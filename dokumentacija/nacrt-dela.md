@@ -45,3 +45,7 @@ Pred implementacijo skupaj potrdiva:
 Prioritete označujeva kot **P0** (blokira trenutni mejnik), **P1** (osnova naslednje razvojne faze) in **P2** (nadaljnje funkcionalnosti). Vsaka začetna naloga ima enega odgovornega člana in merila zaključka v [seznamu nalog](zacetne-naloge.md).
 
 Za razvoj uporabljava vsebinske veje in Pull Requests. V opis spremembe vključiva povezano nalogo in način preverjanja; drugi član pregleda spremembo pred združitvijo. Nalogo zaključiva, ko doseže merila in so spremembe vključene v repozitorij. Uspešen CI preveri tehnično celovitost datotek; vsebino in uporabniške scenarije pregledava tudi ročno.
+
+## Naslednja naloga
+
+[Skupni strežniški katalog dogodkov in osveževanje v ozadju](naslednjic-skupni-katalog.md) — načrtovano za naslednjič, še ni implementirano.

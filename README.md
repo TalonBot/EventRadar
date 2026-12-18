@@ -72,3 +72,7 @@ python scripts/check_project.py
 Preveriva zahtevane datoteke, vsebino Wordovega dokumenta, vključeno sliko mockupa in lokalne povezave v Markdownu. Enak ukaz izvaja workflow ob pushu, pull requestu ali ročnem zagonu. Za aplikacijo v `app/` izvajava še `flutter analyze`, `flutter test` in `flutter build apk --debug`; podrobnosti so v njenem README.
 
 Spremembe pripravljava na vsebinskih vejah, jih poveževa z nalogo ter jih pred združitvijo medsebojno pregledava. Gesel, dostopnih žetonov in ključa Supabase `service_role` ne vključujeva v repozitorij.
+
+## Naslednja naloga
+
+[Skupni strežniški katalog dogodkov in osveževanje v ozadju](dokumentacija/naslednjic-skupni-katalog.md) — načrtovano za naslednjič, še ni implementirano.

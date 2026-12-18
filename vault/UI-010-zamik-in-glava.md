@@ -1,6 +1,6 @@
 # UI-010 — enourni zamik in poenostavljena glava
 
-Stanje: **čaka na uporabniški preizkus**. Dopolnitev na veji `codex/dogodki-obmocja-osvezevanje` po neposrednih pripombah Tilna.
+Stanje: **potrjeno za trenutno fazo**. Tilen je 18. 12. 2026 izrecno odobril objavo vseh dosedanjih sprememb na main. Dopolnitev na veji `codex/dogodki-obmocja-osvezevanje` po neposrednih pripombah Tilna.
 
 ## Zahteva in izvedba
 
@@ -21,3 +21,7 @@ Samodejni testi preverijo 59:59/60:00, prehod polnoči in zimskega časa, topli 
 ## Tehnična preverjanja
 
 Uspešni so Flutter analiza, 54 Flutter testov (živi omrežni test je privzeto preskočen), 9 testov uvoznika Python in debug APK. Preizkus vmesnika pri 59:59/60:00 potrdi odstranitev pike in izbrane kartice brez novega zajema. Native vizualna potrditev po odstranitvi sloganov in Tilnov preizkus še ostajata odprta.
+
+## Zaključek seje
+
+Uporabnik je potrdil trenutno izvedbo kot dobro in zahteval objavo na main. Naslednja ločena naloga je [skupni strežniški katalog](../dokumentacija/naslednjic-skupni-katalog.md); še ni izvedena. Prejšnje navedbe o odprtem preizkusu zgoraj so zgodovinski zapis pred to potrditvijo.

@@ -1,6 +1,6 @@
 # UI-009 — območja virov in samodejno osveževanje
 
-Stanje: **čaka na uporabniški preizkus**. Veja `codex/dogodki-obmocja-osvezevanje`, iz objavljenega main pri `6219c4f` na uporabnikovo zahtevo.
+Stanje: **potrjeno za trenutno fazo**. Tilen je 18. 12. 2026 izrecno odobril objavo vseh dosedanjih sprememb na main. Veja `codex/dogodki-obmocja-osvezevanje`, iz objavljenega main pri `6219c4f` na uporabnikovo zahtevo.
 
 Tilen je potrdil UI-008 kot dovolj dober za trenutno fazo in izrecno zahteval njegovo objavo. Nato želi spremljanje novih dogodkov, posodabljanje starih ter dolgoročno zbiranje glede na mesto/državo in raziskovano območje zemljevida.
 
@@ -26,3 +26,7 @@ Samodejni testi nadzorujejo čas, ustavitev v ozadju, obnovo ob vrnitvi, posodob
 [Posnetek pokritega vira in urnika](reference/dobre/UI-009-P1-osvezevanje.png). V emulatorju sta bila preverjena testna Ljubljana (obvestilo o manjkajočem viru, brez mariborskih oznak) in povratek prek Pokaži Maribor (62 dogodkov iz istega predpomnilnika; čas preverjanja je ostal 01.03). Ne trdimo, da v Ljubljani ni dogodkov: končna oznaka števca pri nepokritem območju je Ni vira.
 
 [Končni posnetek nepokrite Ljubljane v Monochrome](reference/dobre/UI-009-P2-nepokrito-obmocje.png) potrdi oznako Ni vira. Vseh 50 testov in debug APK sta uspela; UI-009 še ni uporabniško potrjen.
+
+## Zaključek seje
+
+Uporabnik je potrdil trenutno izvedbo kot dobro in zahteval objavo na main. Naslednja ločena naloga je [skupni strežniški katalog](../dokumentacija/naslednjic-skupni-katalog.md); še ni izvedena. Prejšnje navedbe o odprtem preizkusu zgoraj so zgodovinski zapis pred to potrditvijo.

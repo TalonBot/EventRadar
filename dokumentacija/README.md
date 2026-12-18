@@ -38,3 +38,7 @@ Mockup je izvoz slike iz obstoječega Wordovega dokumenta. Dogodki in datumi so 
 Pred rokom **20. 11. 2026 ob 08.00 (Europe/Ljubljana)** preveriva objavljene datoteke, dejanske Issues z dodelitvami in prioritetami, dostop asistenta ter uspešen zagon CI. Lokalne datoteke same ne izpolnijo oddaje v GitHub repozitorij.
 
 - [Območja in samodejno osveževanje](dogodki-obmocja-osvezevanje.md) — novi pregled po objavi UI-008 na main.
+
+## Naslednja naloga
+
+[Skupni strežniški katalog dogodkov in osveževanje v ozadju](naslednjic-skupni-katalog.md) — načrtovano za naslednjič, še ni implementirano.
