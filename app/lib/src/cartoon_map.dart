@@ -13,6 +13,7 @@ import 'appearance.dart';
 import 'building_units.dart';
 import 'cartoon_style.dart';
 import 'events.dart';
+import 'event_area.dart';
 import 'visuals.dart';
 
 const cartoonPreviewCenter = geo.LatLng(46.0514, 14.5060);
@@ -134,6 +135,7 @@ class CartoonMap extends StatefulWidget {
     this.onEventTap,
     this.onMapTap,
     this.onEventGroupTap,
+    this.onViewSettled,
   });
   final CartoonMapController controller;
   final RadarPalette palette;
@@ -146,6 +148,7 @@ class CartoonMap extends StatefulWidget {
   final ValueChanged<RadarEvent>? onEventTap;
   final VoidCallback? onMapTap;
   final ValueChanged<List<RadarEvent>>? onEventGroupTap;
+  final ValueChanged<EventMapBounds>? onViewSettled;
   @override
   State<CartoonMap> createState() => _CartoonMapState();
 }
@@ -166,6 +169,26 @@ class _CartoonMapState extends State<CartoonMap> {
   bool _syncingUnits = false;
   bool _unitsAgain = false;
   int _styleGeneration = 0;
+  int _viewRevision = 0;
+
+  Future<void> _reportView() async {
+    final native = _native;
+    if (native == null || widget.onViewSettled == null) return;
+    final revision = ++_viewRevision;
+    try {
+      final bounds = await native.getVisibleRegion();
+      if (!mounted || native != _native || revision != _viewRevision) return;
+      final viewport = EventMapBounds(
+        bounds.southwest.latitude,
+        bounds.southwest.longitude,
+        bounds.northeast.latitude,
+        bounds.northeast.longitude,
+      );
+      if (viewport.valid) widget.onViewSettled!(viewport);
+    } on PlatformException {
+      // The next camera idle supplies the current native viewport.
+    }
+  }
 
   @override
   void initState() {
@@ -479,7 +502,9 @@ class _CartoonMapState extends State<CartoonMap> {
                   },
                   onStyleLoadedCallback: _onStyleLoaded,
                   onMapIdle: _onRendered,
+                  onCameraIdle: () => unawaited(_reportView()),
                   onCameraMoveStarted: (reason) {
+                    _viewRevision++;
                     if (reason == ml.CameraMoveReason.gesture) {
                       widget.onUserGesture?.call();
                     }

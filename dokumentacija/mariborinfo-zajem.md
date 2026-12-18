@@ -19,6 +19,10 @@ flutter run -d emulator-5554 --dart-define-from-file=auth.shared.json -t lib/eve
 
 Sintetični predogled je še mogoč z dodatnim `--dart-define=EVENTRADAR_SAMPLE_EVENTS=true`. Stari zasebni base64 vzorec prek `EVENTRADAR_PREVIEW_EVENTS` ostaja združljiv. Običajna aplikacija nima obvoda avtentikacije.
 
+## Območja in osveževanje
+
+Med uporabo se zdaj samodejno preverja 30-minutna starost vira in pokritost območja zemljevida; zaprta aplikacija še nima strežniškega zbiranja. [Podroben opis, scenarij in naslednja arhitektura](dogodki-obmocja-osvezevanje.md).
+
 ## Kaj odjemalec naredi
 
 [Izvedba](../app/lib/src/mariborinfo_repository.dart) uporablja javni HTTPS koledar `https://mariborinfo.com/dogodki` in največ štiri strani (`?page=1` itd.). Najprej izlušči Maribor po točnem preverjenem prizorišču ali izrecnem mestu v imenu lokacije. Izvenmariborski dogodki niso samodejno uvrščeni v Maribor. Iz vsakega dogodka ohrani ID, naslov, termin, prizorišče in izvorno povezavo. Naslov dogodka, opis in fotografija se ne uporabljajo za ugibanje lokacije; opisov in fotografij ne prenaša za prikaz.

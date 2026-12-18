@@ -99,4 +99,12 @@ Izvor: novi slikovni prilogi v tem koraku. [Pregled UI-006](../UI-006-prava-prij
 | ID | Slika | Razvrstitev in razlog | Stanje |
 | --- | --- | --- | --- |
 | UI-008-N1 | [Prejšnja kartica lokacije](slabe/UI-008-N1-kartica-lokacije.png) | Izvor: slikovna priloga Tilna z 18. 12. 2026. Uporabnik zahteva zamenjavo vsebine kartice: brez imena in velikega gumba za osvežitev lokacije; časovni drsnik oziroma izbrani dogodek. Slab primer samo za to vsebino, ne zavrnitev palete, stekla ali zemljevida. | Zahteva potrjena; [izvedba UI-008](../UI-008-maribor-cas-in-lokacija.md) čaka na uporabniški preizkus. |
-| UI-008-P1 | [Živi dogodki in časovni razpon](dobre/UI-008-P1-casovni-razpon.png) | Tehnični posnetek emulatorja: 62 resničnih dogodkov iz Mariborinfo, kumulativni razpon in označeno omejeno pokritje vira. Dober primer po začasni presoji agenta, ne uporabnikova potrditev. | [UI-008](../UI-008-maribor-cas-in-lokacija.md) čaka na uporabniški preizkus. |
+| UI-008-P1 | [Živi dogodki in časovni razpon](dobre/UI-008-P1-casovni-razpon.png) | Tehnični posnetek emulatorja: 62 resničnih dogodkov iz Mariborinfo, kumulativni razpon in označeno omejeno pokritje vira. Dober primer po začasni presoji agenta, ne uporabnikova potrditev. | [UI-008](../UI-008-maribor-cas-in-lokacija.md) je uporabnik potrdil za trenutno fazo; nova razširitev UI-009 čaka na preizkus. |
+
+
+## UI-009 — območja in urnik
+
+| ID | Slika | Razvrstitev in razlog | Stanje |
+| --- | --- | --- | --- |
+| UI-009-P1 | [Pokriti vir in naslednje preverjanje](dobre/UI-009-P1-osvezevanje.png) | Tehnični posnetek Android emulatorja po samodejnem zajemu: vir Maribor/Slovenija, 62 dogodkov, preverjeno ob 01.03 in naslednji rok ob 01.33. Dober primer jasne označbe pokritosti in starosti po začasni presoji agenta. | [UI-009](../UI-009-obmocja-in-osvezevanje.md) čaka na uporabniški preizkus. |
+| UI-009-P2 | [Nepokrito območje v Monochrome](dobre/UI-009-P2-nepokrito-obmocje.png) | Tehnični posnetek emulatorja v testni Ljubljani: Ni vira namesto lažne trditve o nič dogodkih, brez mariborskih oznak in s povratkom na Maribor. Predlog dobrega primera po presoji agenta, ne končna potrditev. | UI-009 čaka na uporabniški preizkus. |

@@ -35,4 +35,6 @@ Nove preglede dodajava z zaporednimi ID-ji `UI-001`, `UI-002` itd. Posamezen zap
 
 Tilen je po preizkusu Googla izrecno odobril prenos trenutne aplikacije v main. UI-006 in 3D osnova sta vključena v to odobritev. Preostali e-poštni/vizualni preizkusi se vodijo ločeno; niso izbrisani ali označeni kot izvedeni.
 
-- [UI-008: Mariborinfo, časovni drsnik in testna lokacija](UI-008-maribor-cas-in-lokacija.md) — čaka na uporabniški preizkus; živi vir, Flutter testi in Android predogled preverjeni tehnično.
+- [UI-008: Mariborinfo, časovni drsnik in testna lokacija](UI-008-maribor-cas-in-lokacija.md) — potrjeno za trenutno fazo in objavljeno na main; živi vir, Flutter testi in Android predogled preverjeni tehnično.
+
+- [Območja in samodejno osveževanje](UI-009-obmocja-in-osvezevanje.md) — novi pregled po objavi UI-008 na main.

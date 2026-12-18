@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'events.dart';
 import 'event_time.dart';
 import 'maribor_venues.dart';
+import 'event_refresh.dart';
 
 const _origin = 'https://mariborinfo.com';
 const _cacheKey = 'mariborinfo-events-v2';
@@ -138,6 +139,8 @@ class MariborinfoEventRepository implements EventRepository {
   int detailFailures = 0;
   List<RadarEvent>? _memory;
   Future<List<RadarEvent>>? _pending;
+  DateTime? retryNotBefore;
+  Exception? _lastFailure;
 
   @override
   Future<List<RadarEvent>> upcoming({required DateTime after}) async {
@@ -170,8 +173,17 @@ class MariborinfoEventRepository implements EventRepository {
     if (_memory != null &&
         fetchedAt != null &&
         now.difference(fetchedAt!) >= Duration.zero &&
-        now.difference(fetchedAt!) < const Duration(minutes: 30)) {
+        now.difference(fetchedAt!) < eventRefreshInterval) {
       return _memory!;
+    }
+    if (retryNotBefore != null && now.isBefore(retryNotBefore!)) {
+      if (_memory != null &&
+          fetchedAt != null &&
+          now.difference(fetchedAt!) <= const Duration(hours: 24)) {
+        stale = true;
+        return _memory!;
+      }
+      throw _lastFailure ?? http.ClientException('Vir je začasno nedosegljiv.');
     }
     final client = clientFactory();
     Future<String> get(Uri uri) async {
@@ -184,6 +196,14 @@ class MariborinfoEventRepository implements EventRepository {
         await client.send(request).timeout(const Duration(seconds: 15)),
       ).timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) {
+        final seconds = int.tryParse(response.headers['retry-after'] ?? '');
+        if (seconds != null) {
+          retryNotBefore = now.add(
+            Duration(seconds: seconds.clamp(300, 86400)),
+          );
+        } else if (response.statusCode == 403) {
+          retryNotBefore = now.add(const Duration(hours: 1));
+        }
         throw http.ClientException(
           'Mariborinfo HTTP ${response.statusCode}',
           uri,
@@ -244,6 +264,8 @@ class MariborinfoEventRepository implements EventRepository {
       result.sort((a, b) => a.startsAt.compareTo(b.startsAt));
       fetchedAt = now;
       stale = false;
+      retryNotBefore = null;
+      _lastFailure = null;
       _memory = result;
       await prefs.setString(
         _cacheKey,
@@ -255,7 +277,12 @@ class MariborinfoEventRepository implements EventRepository {
         }),
       );
       return result;
-    } on Exception {
+    } on Exception catch (error) {
+      _lastFailure = error;
+      final minimumRetry = now.add(const Duration(minutes: 5));
+      if (retryNotBefore == null || retryNotBefore!.isBefore(minimumRetry)) {
+        retryNotBefore = minimumRetry;
+      }
       if (_memory == null ||
           fetchedAt == null ||
           now.difference(fetchedAt!) > const Duration(hours: 24)) {

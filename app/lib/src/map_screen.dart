@@ -17,6 +17,8 @@ import 'event_time.dart';
 import 'event_timeline.dart';
 import 'mariborinfo_repository.dart';
 import 'test_location_sheet.dart';
+import 'event_area.dart';
+import 'event_refresh.dart';
 
 class RadarMapScreen extends StatefulWidget {
   const RadarMapScreen({
@@ -26,6 +28,7 @@ class RadarMapScreen extends StatefulWidget {
     required this.locationSource,
     this.loadTiles = true,
     this.eventRepository,
+    this.clock,
   }) : preview = false;
 
   const RadarMapScreen.preview({
@@ -33,6 +36,7 @@ class RadarMapScreen extends StatefulWidget {
     required this.locationSource,
     this.loadTiles = true,
     this.eventRepository = const SampleEventRepository(),
+    this.clock,
   }) : profile = null,
        store = null,
        preview = true;
@@ -43,6 +47,7 @@ class RadarMapScreen extends StatefulWidget {
   final bool loadTiles;
   final EventRepository? eventRepository;
   final bool preview;
+  final DateTime Function()? clock;
   @override
   State<RadarMapScreen> createState() => _RadarMapScreenState();
 }
@@ -58,28 +63,83 @@ class _RadarMapScreenState extends State<RadarMapScreen>
   List<RadarEvent> _events = const [];
   bool _eventsLoading = false;
   bool _eventsFailed = false;
-  bool _viewingMaribor = false;
   bool _showingEventSheet = false;
   RadarEvent? _selectedEvent;
   int _horizonDays = 14;
-  DateTime _now = DateTime.now();
+  late DateTime _now = _currentTime;
+  DateTime get _currentTime => widget.clock?.call() ?? DateTime.now();
+  final _refresh = EventRefreshSchedule();
+  Timer? _viewDebounce;
+  EventMapBounds _viewport = mariborEventArea.bounds;
+  bool get _hasCoverage => eventAreaRegistry.covering(_viewport).isNotEmpty;
+  String get _areaLabel => _hasCoverage
+      ? 'Viri: ${mariborEventArea.label}'
+      : 'Drugo območje zemljevida';
   Timer? _clock;
   LatLng? _testPoint;
   String? _testLabel;
   int _locationGeneration = 0;
   List<RadarEvent> get _visibleEvents =>
-      eventsThroughDay(_events, _now, _horizonDays);
+      _hasCoverage ? eventsThroughDay(_events, _now, _horizonDays) : const [];
   String? get _sourceNote {
     final repo = widget.eventRepository;
-    if (repo is! MariborinfoEventRepository) return null;
+    if (!_hasCoverage || repo is! MariborinfoEventRepository) return null;
     final fetched = repo.fetchedAt;
     return [
       if (repo.stale) 'Brez povezave · shranjeni podatki',
       if (fetched != null) 'Preverjeno ${eventDate(context, fetched)}',
+      if (_refresh.nextCheckAt case final next?)
+        'Naslednje preverjanje ${eventDate(context, next)}',
       if (repo.incomplete) 'Omejen zajem: prve 4 strani, koledar ni popoln.',
       if (repo.detailFailures > 0)
         'Nekateri termini so iz vidne ure koledarja.',
     ].join(' · ');
+  }
+
+  void _viewSettled(EventMapBounds bounds) {
+    _viewDebounce?.cancel();
+    _viewDebounce = Timer(const Duration(milliseconds: 400), () {
+      if (mounted && _foreground) _applyViewport(bounds);
+    });
+  }
+
+  void _areaAt(LatLng point) => _applyViewport(
+    EventMapBounds(
+      point.latitude,
+      point.longitude,
+      point.latitude,
+      point.longitude,
+    ),
+  );
+
+  void _applyViewport(EventMapBounds bounds) {
+    if (!bounds.valid) return;
+    final before = _hasCoverage;
+    _viewport = bounds;
+    if (before != _hasCoverage) {
+      setState(() {
+        _selectedEvent = null;
+        _now = _currentTime;
+      });
+    }
+    if (_hasCoverage) unawaited(_loadEvents());
+  }
+
+  void _manualRefresh() {
+    if (_refresh.due(_currentTime)) {
+      unawaited(_loadEvents());
+    } else if (_hasCoverage && !_eventsLoading) {
+      final next = _refresh.nextCheckAt;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            next == null
+                ? 'Preverjanje že poteka.'
+                : 'Podatki so shranjeni. Naslednje preverjanje: ${eventDate(context, next)}.',
+          ),
+        ),
+      );
+    }
   }
 
   void _clearEvent() {
@@ -101,12 +161,13 @@ class _RadarMapScreenState extends State<RadarMapScreen>
       _testLabel = label;
       _locating = false;
       _followUser = point != null;
-      _viewingMaribor = point == mariborCenter;
+
       _location = point == null
           ? const RadarLocation(LocationState.needsPermission)
           : RadarLocation(LocationState.ready, point);
     });
     if (point != null) {
+      _areaAt(point);
       _map.centerOn(point);
     } else {
       _locationAction();
@@ -162,13 +223,14 @@ class _RadarMapScreenState extends State<RadarMapScreen>
     WidgetsBinding.instance.addObserver(this);
     if (widget.preview || widget.eventRepository != null) _showMaribor();
     _clock = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (!mounted) return;
+      if (!mounted || !_foreground) return;
       setState(() {
-        _now = DateTime.now();
+        _now = _currentTime;
         if (!_visibleEvents.any((e) => e.id == _selectedEvent?.id)) {
           _selectedEvent = null;
         }
       });
+      unawaited(_loadEvents());
     });
     _locate();
     _loadEvents();
@@ -176,21 +238,53 @@ class _RadarMapScreenState extends State<RadarMapScreen>
 
   Future<void> _loadEvents() async {
     final repository = widget.eventRepository;
-    if (repository == null || _eventsLoading) return;
+    if (repository == null ||
+        _eventsLoading ||
+        !_foreground ||
+        !_hasCoverage ||
+        !_refresh.begin(_currentTime)) {
+      return;
+    }
     setState(() {
       _eventsLoading = true;
       _eventsFailed = false;
     });
     try {
-      final events = await repository.upcoming(after: DateTime.now());
+      final events = await repository.upcoming(after: _currentTime);
+      if (repository is MariborinfoEventRepository && repository.stale) {
+        _refresh.failed(
+          _currentTime,
+          retryNotBefore: repository.retryNotBefore,
+        );
+      } else {
+        _refresh.succeeded(
+          _currentTime,
+          fetchedAt: repository is MariborinfoEventRepository
+              ? repository.fetchedAt
+              : null,
+        );
+      }
       if (mounted) {
         setState(() {
           _events = events;
-          _now = DateTime.now();
+          _now = _currentTime;
+          final id = _selectedEvent?.id;
           _selectedEvent = null;
+          for (final event in _visibleEvents) {
+            if (event.id == id) {
+              _selectedEvent = event;
+              break;
+            }
+          }
         });
       }
     } on Exception {
+      _refresh.failed(
+        _currentTime,
+        retryNotBefore: repository is MariborinfoEventRepository
+            ? repository.retryNotBefore
+            : null,
+      );
       if (mounted) setState(() => _eventsFailed = true);
     } finally {
       if (mounted) setState(() => _eventsLoading = false);
@@ -199,7 +293,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
 
   void _showMaribor() {
     _followUser = false;
-    setState(() => _viewingMaribor = true);
+    _applyViewport(mariborEventArea.bounds);
     _map.centerOn(mariborCenter);
   }
 
@@ -225,7 +319,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
     if (!mounted || selected == null) return;
     if (selected.point case final point?) {
       _followUser = false;
-      setState(() => _viewingMaribor = selected.city == 'Maribor');
+      _areaAt(point);
       _map.centerOn(point);
     }
     await _showEvent(selected);
@@ -240,6 +334,7 @@ class _RadarMapScreenState extends State<RadarMapScreen>
     WidgetsBinding.instance.removeObserver(this);
     _positionSubscription?.cancel();
     _clock?.cancel();
+    _viewDebounce?.cancel();
     _map.dispose();
     super.dispose();
   }
@@ -249,9 +344,12 @@ class _RadarMapScreenState extends State<RadarMapScreen>
     if (state == AppLifecycleState.resumed) {
       _foreground = true;
       if (!_locating) _locate();
+      setState(() => _now = _currentTime);
+      unawaited(_loadEvents());
     }
     if (state == AppLifecycleState.paused) {
       _foreground = false;
+      _viewDebounce?.cancel();
       _positionSubscription?.cancel();
       _positionSubscription = null;
     }
@@ -272,9 +370,11 @@ class _RadarMapScreenState extends State<RadarMapScreen>
     setState(() {
       _location = result;
       _locating = false;
-      if (result.point != null && _followUser) _viewingMaribor = false;
     });
-    if (result.point != null && _followUser) _map.centerOn(result.point!);
+    if (result.point != null && _followUser) {
+      _areaAt(result.point!);
+      _map.centerOn(result.point!);
+    }
     if (result.state == LocationState.ready && _positionSubscription == null) {
       _positionSubscription = widget.locationSource.watch().listen(
         (fix) {
@@ -285,7 +385,10 @@ class _RadarMapScreenState extends State<RadarMapScreen>
             return;
           }
           setState(() => _location = fix);
-          if (_followUser && fix.point != null) _map.centerOn(fix.point!);
+          if (_followUser && fix.point != null) {
+            _areaAt(fix.point!);
+            _map.centerOn(fix.point!);
+          }
         },
         onError: (Object error) {
           if (mounted &&
@@ -402,8 +505,12 @@ class _RadarMapScreenState extends State<RadarMapScreen>
               events: _visibleEvents,
               onEventTap: widget.eventRepository == null ? null : _showEvent,
               onEventGroupTap: _chooseEvents,
+              onViewSettled: _viewSettled,
               onMapTap: _clearEvent,
-              onUserGesture: () => _followUser = false,
+              onUserGesture: () {
+                _viewDebounce?.cancel();
+                _followUser = false;
+              },
             ),
           ),
           Positioned(
@@ -504,15 +611,9 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                             ),
                             SizedBox(width: 7),
                             Text(
-                              _viewingMaribor
-                                  ? (_testPoint != null
-                                        ? 'Testna lokacija · $_testLabel'
-                                        : 'Maribor')
-                                  : ready
-                                  ? (_testPoint != null
-                                        ? 'Testna lokacija · $_testLabel'
-                                        : 'GPS naprave')
-                                  : 'Predogled · Ljubljana',
+                              _testPoint != null
+                                  ? 'Testna lokacija · $_testLabel'
+                                  : _areaLabel,
                               style: TextStyle(
                                 color: context.palette.muted,
                                 fontSize: 12,
@@ -620,11 +721,14 @@ class _RadarMapScreenState extends State<RadarMapScreen>
                     now: _now,
                     events: _visibleEvents,
                     selected: _selectedEvent,
-                    loading: _eventsLoading,
-                    failed: _eventsFailed,
+                    loading: _eventsLoading && _hasCoverage,
+                    failed: _eventsFailed && _hasCoverage,
                     sourceNote: _sourceNote,
+                    areaLabel: _areaLabel,
+                    covered: _hasCoverage,
+                    onShowMaribor: _showMaribor,
                     onDays: _setDays,
-                    onReload: _loadEvents,
+                    onReload: _manualRefresh,
                     onClose: _clearEvent,
                     onOpen: (url) => _openLink(url.toString()),
                   ),

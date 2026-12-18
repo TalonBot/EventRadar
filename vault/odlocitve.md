@@ -73,4 +73,4 @@ Po uspešnem živem Google preizkusu je Tilen izrecno naročil združitev: »to 
 
 ## UI-008 — naloga 18. 12. 2026
 
-Uporabnik zahteva resnične dogodke Mariborinfo. Spodnja kartica opusti osebne podatke in velik gumb lokacije; kaže kumulativni interval od zdaj do izbranega dne in podatke kliknjenega dogodka. Klik praznega zemljevida zapre izbor. Testna lokacija je jasno označena in ločena od GPS; to je potrjena zahteva, vizualna izvedba [UI-008](UI-008-maribor-cas-in-lokacija.md) še čaka na uporabniški preizkus.
+Uporabnik zahteva resnične dogodke Mariborinfo. Spodnja kartica opusti osebne podatke in velik gumb lokacije; kaže kumulativni interval od zdaj do izbranega dne in podatke kliknjenega dogodka. Klik praznega zemljevida zapre izbor. Testna lokacija je jasno označena in ločena od GPS; to je potrjena zahteva, izvedba [UI-008](UI-008-maribor-cas-in-lokacija.md) je potrjena za trenutno fazo.

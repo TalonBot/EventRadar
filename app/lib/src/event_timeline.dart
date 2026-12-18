@@ -20,6 +20,9 @@ class EventTimeline extends StatelessWidget {
     required this.onOpen,
     this.selected,
     this.sourceNote,
+    this.areaLabel = 'Maribor · Slovenija',
+    this.covered = true,
+    this.onShowMaribor,
   });
   final int days;
   final DateTime now;
@@ -30,6 +33,9 @@ class EventTimeline extends StatelessWidget {
   final ValueChanged<Uri> onOpen;
   final RadarEvent? selected;
   final String? sourceNote;
+  final String areaLabel;
+  final bool covered;
+  final VoidCallback? onShowMaribor;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +49,11 @@ class EventTimeline extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(
+            areaLabel,
+            key: const Key('event-area'),
+            style: TextStyle(color: palette.muted, fontSize: 11),
+          ),
           if (event != null) ...[
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,7 +124,7 @@ class EventTimeline extends StatelessWidget {
                 ),
               ),
               Text(
-                '$count dogodkov',
+                covered ? '$count dogodkov' : 'Ni vira',
                 key: const Key('event-count'),
                 style: TextStyle(color: palette.signal, fontSize: 12),
               ),
@@ -122,7 +133,7 @@ class EventTimeline extends StatelessWidget {
                 height: 38,
                 child: IconButton(
                   tooltip: 'Osveži dogodke',
-                  onPressed: loading ? null : onReload,
+                  onPressed: loading || !covered ? null : onReload,
                   icon: const Icon(Icons.refresh_rounded, size: 19),
                 ),
               ),
@@ -193,7 +204,22 @@ class EventTimeline extends StatelessWidget {
               ),
             )
           else ...[
-            if (count == 0)
+            if (!covered) ...[
+              Text(
+                'Za to območje še nimamo vira dogodkov.',
+                key: const Key('events-uncovered'),
+                style: TextStyle(fontSize: 11, color: palette.muted),
+              ),
+              if (onShowMaribor != null)
+                SizedBox(
+                  height: 36,
+                  child: TextButton(
+                    onPressed: onShowMaribor,
+                    child: const Text('Pokaži Maribor'),
+                  ),
+                ),
+            ],
+            if (count == 0 && covered)
               Text(
                 'V tem obdobju ni najdenih dogodkov.',
                 style: TextStyle(fontSize: 11, color: palette.muted),
@@ -206,7 +232,7 @@ class EventTimeline extends StatelessWidget {
             if (sourceNote != null)
               Text(
                 sourceNote!,
-                maxLines: 2,
+                maxLines: 3,
                 style: TextStyle(fontSize: 10, color: palette.muted),
               ),
           ],

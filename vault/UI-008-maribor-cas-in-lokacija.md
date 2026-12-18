@@ -1,6 +1,6 @@
 # UI-008 — Mariborinfo, časovni razpon in testna lokacija
 
-Stanje: **čaka na uporabniški preizkus**. Veja `codex/maribor-dogodki-cas-lokacija`. Izrecna zahteva Tilna 18. 12. 2026: dejanski spletni zajem Mariborinfo, oznake na zemljevidu, informacije v isti spodnji kartici, kumulativni časovni drsnik in testiranje lokacije brez premikanja.
+Stanje: **potrjeno za trenutno fazo**. Tilen je 18. 12. 2026 sporočil »vse dela zadostno dobro za zdaj« in nato izrecno zahteval objavo na main. Commit `6219c4f` je objavljen na main. Veja `codex/maribor-dogodki-cas-lokacija`. Izrecna zahteva Tilna 18. 12. 2026: dejanski spletni zajem Mariborinfo, oznake na zemljevidu, informacije v isti spodnji kartici, kumulativni časovni drsnik in testiranje lokacije brez premikanja.
 
 ## Oblikovalska odločitev
 
@@ -25,8 +25,8 @@ Emulator je 18. 12. vrnil GPS `46.056898, 14.505800` (Ljubljana). To je testni p
 5. Odpri Testna lokacija, izberi Maribor, nato ročne koordinate in nazadnje GPS naprave. Testni položaj mora biti jasno označen in ob prehodu v ozadje ne sme preskočiti nazaj na GPS.
 6. Zamenjaj temo in preveri berljivost kartice in barvo oznak. Preveri tudi manjši zaslon.
 
-Samodejni testi ne nadomestijo Tilnove potrditve. Združitev na main ni odobrena s to nalogo.
+Samodejni testi ne nadomestijo Tilnove potrditve. Tilen je po preizkusu izrecno odobril objavo na main; nova razširitev območij in osveževanja ima ločen pregled UI-009.
 
 ## Tehnični dokaz
 
-[Android: resnični dogodki in časovni razpon](reference/dobre/UI-008-P1-casovni-razpon.png). Na emulatorju sta bila opažena prikaz informacij dogodka JANKO IN METKA ter vrnitev na zemljevid. Dopolnjeno je tudi zadetje prekrivajočih se oznak in ohranitev pripravljenega sloga med hot reloadom. To ostaja tehnični pregled, ne Tilnova končna potrditev.
+[Android: resnični dogodki in časovni razpon](reference/dobre/UI-008-P1-casovni-razpon.png). Na emulatorju sta bila opažena prikaz informacij dogodka JANKO IN METKA ter vrnitev na zemljevid. Dopolnjeno je tudi zadetje prekrivajočih se oznak in ohranitev pripravljenega sloga med hot reloadom. To je tehnični dokaz; uporabnikova poznejša potrditev je zabeležena na vrhu.

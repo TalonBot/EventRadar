@@ -33,4 +33,6 @@ Stanja: **predlog → v delu → čaka na uporabniški preizkus → potrjeno / z
 
 [UI-007: sintetični dogodki na 3D zemljevidu](UI-007-sinteticni-dogodki.md) — čaka na uporabniški preizkus.
 
-[UI-008: resnični dogodki Mariborinfo, kumulativni čas in testna lokacija](UI-008-maribor-cas-in-lokacija.md) — čaka na uporabniški preizkus.
+[UI-008: resnični dogodki Mariborinfo, kumulativni čas in testna lokacija](UI-008-maribor-cas-in-lokacija.md) — potrjeno za trenutno fazo in objavljeno na main.
+
+- [Območja in samodejno osveževanje](UI-009-obmocja-in-osvezevanje.md) — novi pregled po objavi UI-008 na main.

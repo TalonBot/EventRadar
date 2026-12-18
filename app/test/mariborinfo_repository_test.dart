@@ -20,6 +20,38 @@ const detail = '''<link rel="canonical" href="https://mariborinfo.com/dogodek/sy
 <span itemprop="location"><a>Glavni trg Maribor</a></span></article>''';
 
 void main() {
+  test('source cooldown survives repeated callers after HTTP 429', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    var calls = 0;
+    final repo = MariborinfoEventRepository(
+      preferences: prefs,
+      clientFactory: () => MockClient((_) async {
+        calls++;
+        return http.Response(
+          'rate limited',
+          429,
+          headers: {'retry-after': '3600'},
+        );
+      }),
+    );
+    final now = DateTime.utc(2026, 12, 18);
+    await expectLater(
+      repo.upcoming(after: now),
+      throwsA(isA<http.ClientException>()),
+    );
+    await expectLater(
+      repo.upcoming(after: now.add(const Duration(minutes: 10))),
+      throwsA(isA<http.ClientException>()),
+    );
+    expect(calls, 1);
+    expect(repo.retryNotBefore, now.add(const Duration(hours: 1)));
+    await expectLater(
+      repo.upcoming(after: now.add(const Duration(hours: 1))),
+      throwsA(isA<http.ClientException>()),
+    );
+    expect(calls, 2);
+  });
   test(
     'real pagination links are followed, IDs deduplicated and cap marked',
     () async {
